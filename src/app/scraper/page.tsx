@@ -5,7 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { LoaderCircle, Search, WandSparkles, Bot, CheckCircle, MailWarning, Briefcase, MapPin, AlertCircle, Building, Users } from 'lucide-react';
+import { LoaderCircle, Search, WandSparkles, Bot, CheckCircle, MailWarning, Briefcase, MapPin, AlertCircle, Building, Users, CalendarDays, BadgePercent } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -274,8 +275,10 @@ export default function ScraperPage() {
       
       {isLoading && (
         <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground py-12">
-            <LoaderCircle className="h-10 w-10 animate-spin text-primary"/>
-            <p className="text-xl font-semibold">The AI is digging for {selectedSector} jobs...</p>
+            <div className="animate-bubble-loader">
+                <div className="ripple"></div>
+            </div>
+            <p className="text-xl font-semibold mt-4">Unlocking more Back Door jobs...</p>
             <p>This can take a few moments. Please wait.</p>
         </div>
       )}
@@ -283,50 +286,73 @@ export default function ScraperPage() {
       {results && (
          <div className="space-y-6">
             <Alert className="bg-card shadow-sm border border-border">
-                <Bot className="h-4 w-4 text-primary" />
-                <AlertTitle className="font-bold">The AI says:</AlertTitle>
-                <AlertDescription>
-                    {results.response}
-                    {results.matchTip && <span className="block mt-1 font-semibold text-accent">✨ {results.matchTip}</span>}
-                </AlertDescription>
+                <div className="flex justify-between items-center">
+                    <div>
+                        <Bot className="h-4 w-4 text-primary" />
+                        <AlertTitle className="font-bold">The AI says:</AlertTitle>
+                        <AlertDescription>
+                            {results.response}
+                            {results.matchTip && <span className="block mt-1 font-semibold text-accent">✨ {results.matchTip}</span>}
+                        </AlertDescription>
+                    </div>
+                    {results.totalJobs && <Badge variant="secondary" className="text-base">TOTAL: {results.totalJobs}+ Hidden Jobs</Badge>}
+                </div>
             </Alert>
 
             <JobFilterBar filters={filters} onFiltersChange={setFilters} />
             
             {filteredJobs.length > 0 ? (
-                filteredJobs.map((job, index) => (
-                <Card key={index} className="transition-all duration-300 hover:border-primary hover:shadow-xl animate-fade-in" style={{animationDelay: `${index * 100}ms`, animationFillMode: 'backwards'}}>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredJobs.map((job, index) => (
+                <Card key={index} className="flex flex-col transition-all duration-300 hover:border-primary hover:shadow-2xl hover:-translate-y-1.5 animate-fade-in" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'backwards'}}>
                     <CardHeader>
                         <div className="flex justify-between items-start gap-4">
-                            <div>
+                            <div className="flex-1">
                                 <CardTitle className="text-xl">{job.title}</CardTitle>
-                                <CardDescription className="flex items-center gap-4 mt-1">
-                                  <span className="flex items-center gap-1.5"><Briefcase className="h-4 w-4"/> {job.company}</span>
-                                  <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4"/> {job.location}</span>
+                                <CardDescription className="flex items-center gap-2 mt-1">
+                                  <Briefcase className="h-4 w-4"/> {job.company}
                                 </CardDescription>
                             </div>
                             <Badge variant={job.backdoorScore > 7 ? 'destructive' : 'secondary'} className="text-sm py-1 px-3 shrink-0">
-                                Backdoor Score: {job.backdoorScore}/10
+                                <BadgePercent className="h-3 w-3 mr-1" /> {job.backdoorScore}/10
                             </Badge>
                         </div>
                     </CardHeader>
-                    <CardContent>
-                        <p className="text-sm text-muted-foreground mb-4">{job.snippet}</p>
-                        <div className="flex flex-wrap gap-2">
-                        {job.alert && <Badge variant="outline" className="border-amber-500 text-amber-600">{job.alert}</Badge>}
-                         {job.estimatedSalary && <Badge variant="secondary">Est. Salary: {job.estimatedSalary}</Badge>}
+                    <CardContent className="flex-grow space-y-3">
+                        <p className="text-sm text-muted-foreground line-clamp-3">{job.snippet}</p>
+                        <div className="space-y-2 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
+                            {job.vacancies && <div className="flex items-center gap-2"><Users className="h-4 w-4"/> <strong>Total Number of Posts:</strong> {job.vacancies}</div>}
+                            {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
                         </div>
                     </CardContent>
-                    <CardFooter className="flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-                        <Button asChild className="w-full sm:w-auto">
-                            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Manually</a>
-                        </Button>
-                        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setJobForAutoApply(job)}>
-                          <Bot className="mr-2"/> Auto-Apply with AI
-                        </Button>
+                    <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">
+                         <div className="flex flex-wrap gap-2 w-full">
+                            {job.alert === 'Expiry Soon' ? (
+                                <Badge variant="destructive" className="font-bold">{job.alert}</Badge>
+                            ) : job.alert ? (
+                               <Badge variant="outline" className="border-amber-500 text-amber-600">{job.alert}</Badge>
+                            ) : null}
+                            {job.lastDate && (
+                                <div className={cn("flex items-center gap-2 text-sm", job.alert === 'Expiry Soon' && 'text-destructive font-bold')}>
+                                    <CalendarDays className="h-4 w-4" />
+                                    <span>Apply by {format(parseISO(job.lastDate), 'PPP')}</span>
+                                </div>
+                            )}
+                        </div>
+                        <Separator className="my-2" />
+                        <div className="w-full grid grid-cols-2 gap-2">
+                             <Button variant="outline" className="w-full" onClick={() => setJobForAutoApply(job)}>
+                              <Bot className="mr-2"/> Auto-Apply
+                            </Button>
+                            <Button asChild className="w-full">
+                                <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
+                            </Button>
+                        </div>
                     </CardFooter>
                 </Card>
-                ))
+                ))}
+                </div>
             ) : (
                 <Card className="text-center py-16 bg-card">
                     <CardContent>
@@ -340,7 +366,16 @@ export default function ScraperPage() {
 
             {results.jobs.length > 0 && (
                 <div className="flex justify-center mt-6">
-                    <Button variant="outline" size="lg">Load 20 More</Button>
+                    <Button variant="outline" size="lg" disabled={isLoading}>
+                         {isLoading ? (
+                            <>
+                                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                                Unlocking more...
+                            </>
+                        ) : (
+                           "LOAD 25 MORE (∞)"
+                        )}
+                    </Button>
                 </div>
             )}
          </div>

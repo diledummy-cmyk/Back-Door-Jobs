@@ -10,34 +10,34 @@
     --card-foreground: 215 28% 17%;
     --popover: 0 0% 100%;
     --popover-foreground: 215 28% 17%;
-    --primary: 209 100% 46%; /* #0072E9 - Brandeis Blue */
+    --primary: 221 83% 53%; /* #336AEA - Piki Blue */
     --primary-foreground: 210 40% 98%;
-    --secondary: 224 82% 56%; /* #336AEA - Piki Blue */
+    --secondary: 212 92% 45%; /* #0072E9 - Brandeis Blue */
     --secondary-foreground: 210 40% 98%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215 25% 45%;
-    --accent: 224 82% 56%; /* #336AEA - Piki Blue */
+    --accent: 212 92% 45%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 72% 50%; /* #DC2626 */
     --destructive-foreground: 210 40% 98%;
     --border: 214 32% 91%; /* #E2E8F0 */
     --input: 214 32% 91%;
-    --ring: 209 100% 46%;
+    --ring: 221 83% 53%;
     --radius: 0.75rem; /* 12px */
 
-    --chart-1: 209 100% 46%;
-    --chart-2: 224 82% 56%;
+    --chart-1: 221 83% 53%;
+    --chart-2: 212 92% 45%;
     --chart-3: 0 72% 50%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 215 28% 17%;
-    --sidebar-primary: 209 100% 46%;
+    --sidebar-primary: 221 83% 53%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222 47.4% 11.2%;
     --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 209 100% 46%;
+    --sidebar-ring: 221 83% 53%;
   }
 
   .dark {
@@ -48,26 +48,26 @@
     --popover: 222 84% 4.9%;
     --popover-foreground: 210 40% 98%;
     --primary: 210 40% 98%;
-    --primary-foreground: 209 100% 46%;
+    --primary-foreground: 221 83% 53%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-    --accent: 224 82% 56%;
+    --accent: 212 92% 45%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
     --border: 217 33% 22%;
     --input: 217 33% 22%;
-    --ring: 224 82% 56%;
+    --ring: 212 92% 45%;
     --sidebar-background: 222 84% 9.0%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 209 100% 46%;
+    --sidebar-primary-foreground: 221 83% 53%;
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 33% 22%;
-    --sidebar-ring: 224 82% 56%;
+    --sidebar-ring: 212 92% 45%;
   }
 }
 
@@ -92,4 +92,30 @@
         @apply text-[0.95rem];
     }
   }
+}
+
+@layer components {
+    .ripple {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-color: hsl(var(--primary));
+        animation: ripple-animation 1.2s infinite ease-in-out;
+    }
+
+    @keyframes ripple-animation {
+        0% {
+            transform: scale(0);
+            opacity: 1;
+        }
+        100% {
+            transform: scale(2);
+            opacity: 0;
+        }
+    }
+    .animate-bubble-loader {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
 }
