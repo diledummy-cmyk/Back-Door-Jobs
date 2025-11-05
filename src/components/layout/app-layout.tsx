@@ -10,6 +10,7 @@ import { Building } from 'lucide-react';
 import { SidebarNav } from './sidebar-nav';
 import { Header } from './header';
 import { Footer } from './footer';
+import { BackgroundBubbles } from './background-bubbles';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -32,6 +33,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarContent>
       </Sidebar>
       <SidebarInset className='flex flex-col'>
+        <BackgroundBubbles />
         <Header />
         <main className="flex-1 container py-4 md:py-6">{children}</main>
         <Footer />
