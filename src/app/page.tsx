@@ -80,7 +80,7 @@ export default function JobDiscoveryPage() {
   }) || [];
 
   return (
-    <div className="container mx-auto">
+    <div className="container mx-auto p-4 md:p-6 lg:p-8">
       {isLoading && <LoadingOverlay />}
       <div className="text-center mb-4 pt-8">
         <h1 className="text-3xl font-bold tracking-tight text-center">Job Discover</h1>
