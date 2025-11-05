@@ -1,0 +1,99 @@
+/**
+ * @fileoverview Firestore Security Rules for HiddenJobs.pk
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles and job applications.
+ * Public read access is granted to jobs and companies.
+ *
+ * Data Structure:
+ * - User profiles are stored under `/users/{userId}/profile`.
+ * - Job applications are stored under `/users/{userId}/jobApplications/{jobApplicationId}`.
+ * - Jobs are stored under `/jobs/{jobId}`.
+ * - Companies are stored under `/companies/{companyId}`.
+ *
+ * Key Security Decisions:
+ * - Users can only access their own profiles and job applications.
+ * - Public read access for jobs and companies.
+ * - Denormalization is not used in this version.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}/profile
+     * @allow (create) User 'user123' can create their profile if authenticated and userId matches.
+     * @allow (get, update, delete) User 'user123' can get, update, or delete their profile if authenticated and userId matches.
+     * @deny (create, get, update, delete) User 'user456' cannot access 'user123's profile.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /users/{userId}/profile {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) ;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Controls access to job documents.
+     * @path /jobs/{jobId}
+     * @allow (get, list) Any user can retrieve or list job documents.
+     * @deny (create, update, delete) Only authorized application services can create, update, or delete job documents.
+     * @principle Allows public read access to job postings, but restricts write access.
+     */
+    match /jobs/{jobId} {
+      allow get, list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Controls access to company documents.
+     * @path /companies/{companyId}
+     * @allow (get, list) Any user can retrieve or list company documents.
+     * @deny (create, update, delete) Only authorized application services can create, update, or delete company documents.
+     * @principle Allows public read access to company information, but restricts write access.
+     */
+    match /companies/{companyId} {
+      allow get, list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Controls access to job application documents.
+     * @path /users/{userId}/jobApplications/{jobApplicationId}
+     * @allow (create) User 'user123' can create a job application if authenticated and userId matches.
+     * @allow (get, update, delete) User 'user123' can get, update, or delete their job application if authenticated and userId matches.
+     * @deny (create, get, update, delete) User 'user456' cannot access 'user123's job applications.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /users/{userId}/jobApplications/{jobApplicationId} {
+     function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+  }
+}
