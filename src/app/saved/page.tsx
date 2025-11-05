@@ -77,8 +77,8 @@ export default function SavedJobsPage() {
                                               <Briefcase className="h-4 w-4"/> {job.company}
                                             </CardDescription>
                                         </div>
-                                        <Button variant="default" size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.id)}>
-                                            <Heart className={cn("h-6 w-6 text-primary-foreground", isSaved && "fill-current")} />
+                                        <Button variant={isSaved ? "default" : "outline"} size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.id)}>
+                                            <Heart className={cn("h-6 w-6", isSaved ? "text-primary-foreground fill-current" : "text-primary")} />
                                             <span className="sr-only">Save job</span>
                                         </Button>
                                     </div>
@@ -133,5 +133,3 @@ export default function SavedJobsPage() {
         </div>
     );
 }
-
-    
