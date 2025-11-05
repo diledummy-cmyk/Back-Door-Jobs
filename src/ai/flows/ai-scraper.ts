@@ -9,7 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { differenceInDays, parseISO } from 'date-fns';
+import { differenceInDays, parseISO, isAfter, startOfToday } from 'date-fns';
 
 const AiScraperInputSchema = z.object({
   keywords: z.string().describe("Keywords for the job search, e.g., 'data entry operator Lahore remote'"),
@@ -105,7 +105,7 @@ const aiScraperFlow = ai.defineFlow(
       // Add some mock jobs if none are returned for prototyping
        if (output.jobs.length === 0) {
         output.jobs = Array.from({ length: 30 }, (_, i) => {
-          const daysToAdd = Math.floor(Math.random() * 30);
+          const daysToAdd = Math.floor(Math.random() * 90) - 5; // create some expired ones
           const lastDate = new Date();
           lastDate.setDate(lastDate.getDate() + daysToAdd);
 
@@ -121,19 +121,31 @@ const aiScraperFlow = ai.defineFlow(
             lastDate: lastDate.toISOString().split('T')[0],
           }
         });
-        output.totalJobs = 2147;
+        output.totalJobs = 1247 + Math.floor(Math.random() * 100);
       }
       
-      // Process jobs for alerts
-      output.jobs = output.jobs.map(job => {
+      const today = startOfToday();
+      
+      // Filter out expired jobs and process alerts
+      const activeJobs = output.jobs.filter(job => {
+        if (!job.lastDate) return true; // Keep jobs with no last date
+        const jobLastDate = parseISO(job.lastDate);
+        return isAfter(jobLastDate, today);
+      });
+
+      output.jobs = activeJobs.map(job => {
+        let alert: string | undefined = undefined;
         if (job.lastDate) {
-            const daysUntilExpiry = differenceInDays(parseISO(job.lastDate), new Date());
-            if (daysUntilExpiry <= 3 && daysUntilExpiry >= 0) {
-                return { ...job, alert: "Expiry Soon" };
+            const daysUntilExpiry = differenceInDays(parseISO(job.lastDate), today);
+            if (daysUntilExpiry >= 0 && daysUntilExpiry <= 3) {
+                alert = "Expiry Soon";
             }
         }
-        return job;
+        return { ...job, alert };
       });
+      
+      // Update total jobs count to reflect only active jobs for accuracy
+      output.totalJobs = output.jobs.length;
 
       output.response = `Back Door live. Clean UI. Advanced search. Infinite hidden jobs. Apply now.`;
       return output;
