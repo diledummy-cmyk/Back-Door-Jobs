@@ -14,11 +14,8 @@ import { Separator } from '@/components/ui/separator';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { LoadingOverlay } from '@/components/loading-overlay';
-import { jobCategories } from '@/lib/job-categories';
 
 type JobCardData = AiScraperOutput['jobs'][0];
-
-const INITIAL_JOBS_PER_CATEGORY = 4;
 
 const getDaysUntilExpiry = (lastDate: string): number => {
     try {
@@ -38,16 +35,11 @@ const getDateBadgeClass = (days: number): string => {
     return "text-green-500 font-bold";
 };
 
-type CategorizedJobs = {
-  [category: string]: JobCardData[];
-};
-
 export default function JobDiscoveryPage() {
   const [results, setResults] = useState<AiScraperOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
-  const [visibleJobsCount, setVisibleJobsCount] = useState<Record<string, number>>({});
 
   const handleSearch = async (query: string) => {
       if (!query) return;
@@ -78,7 +70,7 @@ export default function JobDiscoveryPage() {
     const fetchJobs = async () => {
       setIsLoading(true);
       try {
-        const scraperResult = await aiScraper({ keywords: "job", sector: "private" });
+        const scraperResult = await aiScraper({ keywords: "govt job", sector: "govt" });
         setResults(scraperResult);
       } catch (error) {
         console.error('Scraping failed:', error);
@@ -89,28 +81,6 @@ export default function JobDiscoveryPage() {
     fetchJobs();
   }, []);
 
-  const categorizedJobs = results?.jobs.reduce((acc, job) => {
-    const jobTitle = job.title.toLowerCase();
-    const matchedCategory = jobCategories.find(cat =>
-      cat.keywords.some(keyword => jobTitle.includes(keyword))
-    );
-
-    const categoryName = matchedCategory ? matchedCategory.name : 'Other';
-
-    if (!acc[categoryName]) {
-      acc[categoryName] = [];
-    }
-    acc[categoryName].push(job);
-    return acc;
-  }, {} as CategorizedJobs) || {};
-
-  const handleLoadMore = (category: string) => {
-    setVisibleJobsCount(prev => ({
-      ...prev,
-      [category]: categorizedJobs[category].length
-    }));
-  };
-  
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
   }
@@ -156,82 +126,67 @@ export default function JobDiscoveryPage() {
 
       {!isLoading && results && (
         <div className="space-y-12">
-            {Object.entries(categorizedJobs).map(([category, jobs]) => {
-                if (jobs.length === 0) return null;
-                const visibleCount = visibleJobsCount[category] || INITIAL_JOBS_PER_CATEGORY;
-                
-                return (
-                    <section key={category}>
-                        <h2 className="text-2xl font-bold tracking-tight mb-4">{category}</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                            {jobs.slice(0, visibleCount).map((job, index) => {
-                                const daysUntilExpiry = job.lastDate ? getDaysUntilExpiry(job.lastDate) : Infinity;
-                                const isSaved = savedJobs.has(job.title + job.company); // Use a unique identifier
+            <section>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {results.jobs.map((job, index) => {
+                        const daysUntilExpiry = job.lastDate ? getDaysUntilExpiry(job.lastDate) : Infinity;
+                        const isSaved = savedJobs.has(job.title + job.company); // Use a unique identifier
 
-                                return (
-                                    <Card key={index} className="flex flex-col transition-all duration-300 hover:border-primary hover:shadow-2xl hover:-translate-y-1.5 animate-fade-in" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'backwards'}}>
-                                        <CardHeader>
-                                           <div className="flex justify-between items-start gap-4">
-                                                <div className="flex-1">
-                                                    <CardTitle className="text-xl">{job.title}</CardTitle>
-                                                    <CardDescription className="flex items-center gap-2 mt-1">
-                                                      <Briefcase className="h-4 w-4"/> {job.company}
-                                                    </CardDescription>
-                                                </div>
-                                                 <Button variant={isSaved ? "default" : "outline"} size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>
-                                                    <Heart className={cn("h-6 w-6", isSaved ? "text-primary-foreground fill-current" : "text-primary")} />
-                                                    <span className="sr-only">Save job</span>
-                                                </Button>
+                        return (
+                            <Card key={index} className="flex flex-col transition-all duration-300 hover:border-primary hover:shadow-2xl hover:-translate-y-1.5 animate-fade-in" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'backwards'}}>
+                                <CardHeader>
+                                   <div className="flex justify-between items-start gap-4">
+                                        <div className="flex-1">
+                                            <CardTitle className="text-xl">{job.title}</CardTitle>
+                                            <CardDescription className="flex items-center gap-2 mt-1">
+                                              <Briefcase className="h-4 w-4"/> {job.company}
+                                            </CardDescription>
+                                        </div>
+                                         <Button variant={isSaved ? "default" : "outline"} size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>
+                                            <Heart className={cn("h-6 w-6", isSaved ? "text-primary-foreground fill-current" : "text-primary")} />
+                                            <span className="sr-only">Save job</span>
+                                        </Button>
+                                    </div>
+                                </CardHeader>
+                                <CardContent className="flex-grow space-y-3">
+                                    <p className="text-sm text-muted-foreground line-clamp-3">{job.snippet}</p>
+                                    <div className="space-y-2 text-sm text-muted-foreground">
+                                        <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
+                                        {job.education && <div className="flex items-center gap-2"><GraduationCap className="h-4 w-4" /> {job.education}</div>}
+                                        {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
+                                         {job.vacancies && (
+                                            <div className="flex items-center gap-2 text-primary font-bold">
+                                                <Users className="h-4 w-4"/>
+                                                <span>{job.vacancies} Vacancies</span>
                                             </div>
-                                        </CardHeader>
-                                        <CardContent className="flex-grow space-y-3">
-                                            <p className="text-sm text-muted-foreground line-clamp-3">{job.snippet}</p>
-                                            <div className="space-y-2 text-sm text-muted-foreground">
-                                                <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
-                                                {job.education && <div className="flex items-center gap-2"><GraduationCap className="h-4 w-4" /> {job.education}</div>}
-                                                {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
-                                                 {job.vacancies && (
-                                                    <div className="flex items-center gap-2 text-primary font-bold">
-                                                        <Users className="h-4 w-4"/>
-                                                        <span>{job.vacancies} Vacancies</span>
-                                                    </div>
-                                                )}
+                                        )}
+                                    </div>
+                                </CardContent>
+                                <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">
+                                     <div className="flex flex-wrap gap-2 w-full items-center">
+                                        {job.alert === 'Expiry Soon' && (
+                                            <Badge variant="destructive" className="font-bold">{job.alert}</Badge>
+                                        )}
+                                        {job.lastDate && daysUntilExpiry < 90 && (
+                                            <div className={cn("flex items-center gap-2 text-sm", getDateBadgeClass(daysUntilExpiry))}>
+                                                <CalendarDays className="h-4 w-4" />
+                                                <span>Apply by {format(parseISO(job.lastDate), 'PPP')}</span>
                                             </div>
-                                        </CardContent>
-                                        <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">
-                                             <div className="flex flex-wrap gap-2 w-full items-center">
-                                                {job.alert === 'Expiry Soon' && (
-                                                    <Badge variant="destructive" className="font-bold">{job.alert}</Badge>
-                                                )}
-                                                {job.lastDate && daysUntilExpiry < 90 && (
-                                                    <div className={cn("flex items-center gap-2 text-sm", getDateBadgeClass(daysUntilExpiry))}>
-                                                        <CalendarDays className="h-4 w-4" />
-                                                        <span>Apply by {format(parseISO(job.lastDate), 'PPP')}</span>
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <Separator className="my-2" />
-                                            <div className="w-full">
-                                                <Button asChild className="w-full">
-                                                    <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
-                                                </Button>
-                                            </div>
-                                        </CardFooter>
-                                    </Card>
-                                );
-                            })}
-                        </div>
-                        {jobs.length > visibleCount && (
-                            <div className="text-center mt-6">
-                                <Button variant="outline" onClick={() => handleLoadMore(category)}>
-                                    Load More in {category}
-                                </Button>
-                            </div>
-                        )}
-                    </section>
-                )
-            })}
-             {Object.keys(categorizedJobs).length === 0 && !isLoading && (
+                                        )}
+                                    </div>
+                                    <Separator className="my-2" />
+                                    <div className="w-full">
+                                        <Button asChild className="w-full">
+                                            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
+                                        </Button>
+                                    </div>
+                                </CardFooter>
+                            </Card>
+                        );
+                    })}
+                </div>
+            </section>
+             {results.jobs.length === 0 && !isLoading && (
                 <Card className="text-center py-12 col-span-full">
                     <CardContent>
                         <h3 className="text-xl font-semibold">No Jobs Found</h3>

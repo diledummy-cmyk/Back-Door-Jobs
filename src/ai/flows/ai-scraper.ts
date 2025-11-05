@@ -61,6 +61,8 @@ const prompt = ai.definePrompt({
 
 **Extract ONLY live jobs** (last date > Nov 05, 2025, no expired/2024/fakes): title, company (with 1-line desc, e.g., "HBL: Pakistan’s largest bank, 1,700+ branches"), location, education, salary est., vacancies, last date (set alert to "Expiry Soon" if ≤3 days), direct apply link, snippet.
 
+**Prioritize**: If the search includes 'govt' or similar keywords, prioritize government job portals like fpsc.gov.pk, ppsc.gop.pk.
+
 **Verify**: Official .pk domains, valid links, no scams (block crypto/"send money").
 **Output**: A list of 30 job cards, sorted by newest or closing soon, and the total number of hidden jobs found.
 
@@ -96,13 +98,24 @@ const aiScraperFlow = ai.defineFlow(
     // Mocking a response that fits the curator persona
     if (output) {
        if (output.jobs.length === 0) {
-        const companies = [
+        const privateCompanies = [
           { name: 'Jazz', desc: 'Pakistan\'s leading telecom with 70M+ users.' },
           { name: 'HBL', desc: 'One of Pakistan\'s largest private sector banks.' },
           { name: 'Systems Limited', desc: 'A global leader in next-generation IT services.' },
           { name: 'Engro', desc: 'A major Pakistani conglomerate in energy and agriculture.' },
           { name: 'Nestle Pakistan', desc: 'The world\'s largest food and beverage company.' },
         ];
+
+        const govtOrgs = [
+            { name: 'FPSC', desc: 'Federal Public Service Commission' },
+            { name: 'PPSC', desc: 'Punjab Public Service Commission' },
+            { name: 'State Bank of Pakistan', desc: 'Central Bank of Pakistan' },
+            { name: 'NADRA', desc: 'National Database and Registration Authority'},
+        ]
+
+        const shouldPrioritizeGovt = input.sector === 'govt' || input.keywords.toLowerCase().includes('government') || input.keywords.toLowerCase().includes('govt');
+        
+        const companies = shouldPrioritizeGovt ? [...govtOrgs, ...privateCompanies] : [...privateCompanies, ...govtOrgs];
         
         output.jobs = Array.from({ length: 30 }, (_, i) => {
           const company = companies[i % companies.length];
@@ -113,10 +126,10 @@ const aiScraperFlow = ai.defineFlow(
 
 
           return {
-            title: `${input.keywords} Role ${i + 1}`,
+            title: `${i < govtOrgs.length && shouldPrioritizeGovt ? 'Govt. ' : ''}${input.keywords} Role ${i + 1}`,
             company: company.name,
             companyDescription: company.desc,
-            location: 'Lahore, Pakistan',
+            location: 'Multiple Cities, Pakistan',
             backdoorScore: Math.floor(Math.random() * 5) + 5,
             applyUrl: 'https://example.com/apply',
             snippet: `This is a curated job description for an authentic role we found at ${company.name}. Apply now!`,
