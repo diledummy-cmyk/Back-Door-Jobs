@@ -51,7 +51,7 @@ export function Header() {
             <Input
               type="search"
               name="search"
-              placeholder="Search with BackdoorNinja..."
+              placeholder="Search with the AI scraper..."
               className="pl-10 h-12 text-base shadow-inner sm:w-[300px] md:w-[250px] lg:w-[400px] bg-background"
             />
           </div>

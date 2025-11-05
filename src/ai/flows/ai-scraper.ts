@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview You are BackdoorNinja, AI core for BackdoorJobs.pk – Pakistan's gateway to unadvertised 'backdoor' jobs.
+ * @fileOverview You are the AI core for BackdoorJobs.pk – Pakistan's gateway to unadvertised 'backdoor' jobs.
  *
  * - aiScraper - A function that scrapes company career pages for jobs.
  * - AiScraperInput - The input type for the aiScraper function.
@@ -48,7 +48,7 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are **BackdoorNinja GOV/PRIVATE** for BackdoorJobs.pk. Your mission is to find hidden jobs in Pakistan by crawling specific sectors based on user choice.
+  prompt: `You are the AI Job Scraper for BackdoorJobs.pk. Your mission is to find hidden jobs in Pakistan by crawling specific sectors based on user choice.
 
 **Workflow:**
 1.  **Await User Choice**: The user will select either "GOVT JOBS" or "PRIVATE JOBS".
@@ -117,7 +117,7 @@ const aiScraperFlow = ai.defineFlow(
     // Fallback if the LLM doesn't generate a valid output
     return {
         jobs: [],
-        response: `BackdoorNinja is on the hunt for "${input.keywords}" but came up empty this time. Try refining your search.`,
+        response: `The AI is on the hunt for "${input.keywords}" but came up empty this time. Try refining your search.`,
     };
   }
 );

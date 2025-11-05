@@ -179,7 +179,7 @@ export default function ScraperPage() {
           AI Job Scraper
         </h1>
         <p className="text-muted-foreground mt-2 text-lg">
-          Let BackdoorNinja find hidden jobs for you in Pakistan's top sectors.
+          Let the AI find hidden jobs for you in Pakistan's top sectors.
         </p>
       </div>
 
@@ -199,7 +199,7 @@ export default function ScraperPage() {
               )}
             >
               <Building className="h-8 w-8 text-destructive" />
-              <h4 className="text-lg font-semibold">Government of Pakistan</h4>
+              <h4 className="text-lg font-semibold text-center">Government of Pakistan</h4>
             </button>
             <button
               onClick={() => handleSectorSelect('private')}
@@ -211,7 +211,7 @@ export default function ScraperPage() {
               )}
             >
               <Users className="h-8 w-8 text-primary" />
-              <h4 className="text-lg font-semibold">Private Sector</h4>
+              <h4 className="text-lg font-semibold text-center">Private Sector</h4>
             </button>
           </div>
       
@@ -254,7 +254,7 @@ export default function ScraperPage() {
       {isLoading && (
         <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground py-12">
             <LoaderCircle className="h-10 w-10 animate-spin text-primary"/>
-            <p className="text-xl font-semibold">BackdoorNinja is digging for {selectedSector} jobs...</p>
+            <p className="text-xl font-semibold">The AI is digging for {selectedSector} jobs...</p>
             <p>This can take a few moments. Please wait.</p>
         </div>
       )}
@@ -263,7 +263,7 @@ export default function ScraperPage() {
          <div className="space-y-6">
             <Alert className="bg-card shadow-sm border border-border">
                 <Bot className="h-4 w-4 text-primary" />
-                <AlertTitle className="font-bold">BackdoorNinja says:</AlertTitle>
+                <AlertTitle className="font-bold">The AI says:</AlertTitle>
                 <AlertDescription>
                     {results.response}
                     {results.matchTip && <span className="block mt-1 font-semibold text-accent">✨ {results.matchTip}</span>}
