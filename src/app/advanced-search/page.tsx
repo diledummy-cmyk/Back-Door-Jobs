@@ -23,11 +23,16 @@ type JobCard = AiScraperOutput['jobs'][0];
 
 const getDaysUntilExpiry = (lastDate: string): number => {
     try {
-        return Math.floor((parseISO(lastDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+        const date = parseISO(lastDate);
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const days = Math.floor((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        return Math.max(0, days);
     } catch {
         return Infinity;
     }
 };
+
 
 const getDateBadgeClass = (days: number): string => {
     if (days <= 3) return "text-red-500 font-bold";
@@ -148,12 +153,12 @@ export default function AdvancedSearchPage() {
                     {results?.totalJobs && (
                         <Badge variant="secondary" className="text-base">
                             TOTAL: {results.totalJobs}+ 
-                            {filteredCount !== null && filteredCount !== results.totalJobs ? ` (Matching: ${filteredCount})`: ' Active Jobs'}
+                            {filteredCount !== null && filteredCount !== results.totalJobs ? ` (Matching: ${filteredCount})`: ' Authentic Jobs'}
                         </Badge>
                     )}
                   </div>
                  <p className="text-muted-foreground mb-6">
-                    Use the sidebar to apply powerful AI-driven filters and discover hidden jobs matching your exact criteria.
+                    Use the sidebar to apply powerful filters and discover curated jobs matching your exact criteria.
                 </p>
 
                 {isLoading && (
@@ -221,7 +226,7 @@ export default function AdvancedSearchPage() {
                                             {job.alert === 'Expiry Soon' && (
                                                 <Badge variant="destructive" className="font-bold">{job.alert}</Badge>
                                             )}
-                                            {job.lastDate && (
+                                            {job.lastDate && daysUntilExpiry < 90 && (
                                                 <div className={cn("flex items-center gap-2 text-sm", getDateBadgeClass(daysUntilExpiry))}>
                                                     <CalendarDays className="h-4 w-4" />
                                                     <span>Apply by {format(parseISO(job.lastDate), 'PPP')}</span>
@@ -271,7 +276,7 @@ export default function AdvancedSearchPage() {
 
                   {!isLoading && !results && (
                      <div className="text-center py-12 col-span-full">
-                        <h2 className="text-2xl font-bold tracking-tight mb-4">Find Your Hidden Job</h2>
+                        <h2 className="text-2xl font-bold tracking-tight mb-4">Find Your Curated Job</h2>
                         <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
                             Enter keywords, job titles, or companies to start your search, or use the advanced filters on the left.
                         </p>

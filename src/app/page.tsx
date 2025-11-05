@@ -17,7 +17,10 @@ type JobCard = AiScraperOutput['jobs'][0];
 const getDaysUntilExpiry = (lastDate: string): number => {
     try {
         const date = parseISO(lastDate);
-        return Math.max(0, Math.floor((date.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)));
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const days = Math.floor((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        return Math.max(0, days);
     } catch {
         return Infinity;
     }
@@ -52,15 +55,15 @@ export default function JobDiscoveryPage() {
   return (
     <div className="container mx-auto">
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-3xl font-bold tracking-tight">Job Discover</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Authentic Open Jobs</h1>
         {results?.totalJobs && (
             <Badge variant="secondary" className="text-base py-1 px-3">
-                TOTAL: {results.totalJobs}+ Live Hidden Jobs
+                TOTAL: {results.totalJobs}+ Live Authentic Jobs
             </Badge>
         )}
       </div>
       <p className="text-muted-foreground mb-6">
-        An unfiltered, live feed of all active hidden jobs. For powerful filtering, use our <Link href="/advanced-search" className="text-primary underline">Advanced Search</Link>.
+        A live, curated feed of jobs from reputable Pakistani companies. For powerful filtering, use our <Link href="/advanced-search" className="text-primary underline">Advanced Search</Link>.
       </p>
       
       {isLoading && (
@@ -127,7 +130,7 @@ export default function JobDiscoveryPage() {
                                 {job.alert === 'Expiry Soon' && (
                                     <Badge variant="destructive" className="font-bold">{job.alert}</Badge>
                                 )}
-                                {job.lastDate && (
+                                {job.lastDate && daysUntilExpiry < 90 && ( // Only show date if it's within 90 days
                                     <div className={cn("flex items-center gap-2 text-sm", getDateBadgeClass(daysUntilExpiry))}>
                                         <CalendarDays className="h-4 w-4" />
                                         <span>Apply by {format(parseISO(job.lastDate), 'PPP')}</span>
@@ -164,7 +167,7 @@ export default function JobDiscoveryPage() {
                     <CardContent>
                         <h3 className="text-xl font-semibold">No Jobs Found</h3>
                         <p className="text-muted-foreground mt-2">
-                           Our scrapers are on the hunt! Check back soon.
+                           Our curators are on the hunt! Check back soon for authentic job listings.
                         </p>
                     </CardContent>
                 </Card>
@@ -174,4 +177,3 @@ export default function JobDiscoveryPage() {
     </div>
   );
 }
-
