@@ -73,7 +73,9 @@ export default function Home() {
                 {job.postings && (
                     <div className="flex items-center gap-2">
                         <Briefcase className="h-4 w-4" />
-                        <span>{job.postings} opening{job.postings > 1 ? 's' : ''}</span>
+                        <span>
+                            <span className="font-bold text-primary">Total Number of Posts:</span> {job.postings}
+                        </span>
                     </div>
                 )}
                 {job.lastDate && (
