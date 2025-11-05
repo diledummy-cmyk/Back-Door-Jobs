@@ -8,10 +8,10 @@ import { useUser } from '@/firebase';
 const mainLinks = [
   { href: '/', label: 'Job Discover'},
   { href: '/advanced-search', label: 'Advanced Search'},
+  { href: '/saved', label: 'Saved'},
 ];
 
 const userLinks = [
-    { href: '/saved', label: 'Saved'},
     { href: '/applications', label: 'Applied'},
 ];
 
