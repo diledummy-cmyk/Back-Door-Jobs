@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { LoaderCircle, Search, WandSparkles, Bot, Building, Globe } from 'lucide-react';
+import { LoaderCircle, Search, WandSparkles, Bot } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,6 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { aiScraper, type AiScraperOutput } from '@/ai/flows/ai-scraper';
-import { cn } from '@/lib/utils';
 
 const scraperFormSchema = z.object({
   keywords: z.string().min(3, { message: 'Please enter at least 3 characters.' }),
@@ -68,8 +67,6 @@ export default function ScraperPage() {
     const query = searchParams.get('q');
     if (query) {
       form.setValue('keywords', query);
-      // If there's a query param, we might want to default a sector or prompt user.
-      // For now, we'll require manual selection.
     }
   }, [searchParams, form]);
   
@@ -78,6 +75,9 @@ export default function ScraperPage() {
     const keywords = form.getValues('keywords');
     if (keywords) {
       onSubmit({ keywords });
+    } else {
+        // If no keywords, just set the sector and wait for user to enter keywords and submit
+        form.setFocus('keywords');
     }
   }
 
@@ -86,7 +86,7 @@ export default function ScraperPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
           <WandSparkles className="h-8 w-8 text-primary" />
-          BackdoorBot AI Scraper
+          BackdoorNinja SEARCH UI
         </h1>
         <p className="text-muted-foreground">
           🔴 GOVT or 🔵 PRIVATE? Pick a sector, then enter keywords to start digging.
@@ -96,57 +96,43 @@ export default function ScraperPage() {
       <Card>
         <CardHeader>
           <CardTitle>1. Choose a Sector</CardTitle>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <Button
-              variant={selectedSector === 'govt' ? 'default' : 'outline'}
-              size="lg"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+            <button
               onClick={() => handleSectorSelect('govt')}
-              className={cn("h-auto py-3", selectedSector === 'govt' && "bg-red-600 hover:bg-red-700")}
+              className="group relative w-full rounded-lg p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-red-500 to-red-700 hover:shadow-2xl hover:-translate-y-1"
             >
-              <div className="flex items-center gap-3">
-                <Building className="h-6 w-6"/>
-                <div className="text-left">
-                  <p className="font-bold text-base">🔴 GOVT JOBS</p>
-                  <p className="font-normal text-xs">Crawl .gov.pk, PSUs & NTS</p>
-                </div>
-              </div>
-            </Button>
-            <Button
-              variant={selectedSector === 'private' ? 'default' : 'outline'}
-              size="lg"
+              <h3 className="text-xl font-bold">GOVT JOBS</h3>
+              <p className="text-sm opacity-80 mt-1">FPSC • PPSC • NTS • PSUs • .gov.pk</p>
+            </button>
+            <button
               onClick={() => handleSectorSelect('private')}
-              className={cn("h-auto py-3", selectedSector === 'private' && "bg-blue-600 hover:bg-blue-700")}
+              className="group relative w-full rounded-lg p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-blue-500 to-blue-700 hover:shadow-2xl hover:-translate-y-1"
             >
-               <div className="flex items-center gap-3">
-                <Globe className="h-6 w-6"/>
-                <div className="text-left">
-                  <p className="font-bold text-base">🔵 PRIVATE JOBS</p>
-                  <p className="font-normal text-xs">Crawl .pk/.com.pk companies</p>
-                </div>
-              </div>
-            </Button>
+              <h3 className="text-xl font-bold">PRIVATE JOBS</h3>
+              <p className="text-sm opacity-80 mt-1">Banks • IT • Telecom • FMCG • .pk Firms</p>
+            </button>
           </div>
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-end gap-4">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col sm:flex-row items-end gap-4">
               <FormField
                 control={form.control}
                 name="keywords"
                 render={({ field }) => (
-                  <FormItem className="flex-1">
+                  <FormItem className="flex-1 w-full">
                     <FormLabel>2. Enter Job Keywords</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input placeholder="e.g., 'data entry operator' or 'react developer'" {...field} className="pl-8" />
+                        <Input placeholder="e.g., 'data entry operator' or 'react developer'" {...field} className="pl-8" disabled={!selectedSector} />
                       </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isLoading || !selectedSector}>
+              <Button type="submit" disabled={isLoading || !selectedSector} className="w-full sm:w-auto">
                 {isLoading ? (
                   <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
@@ -162,7 +148,7 @@ export default function ScraperPage() {
       {isLoading && (
         <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
             <LoaderCircle className="h-6 w-6 animate-spin"/>
-            <p className="text-lg">BackdoorBot is digging for {selectedSector} jobs...</p>
+            <p className="text-lg">BackdoorNinja is digging for {selectedSector} jobs...</p>
         </div>
       )}
 
@@ -170,7 +156,7 @@ export default function ScraperPage() {
          <div className="space-y-6">
             <Alert>
                 <Bot className="h-4 w-4" />
-                <AlertTitle>BackdoorBot says:</AlertTitle>
+                <AlertTitle>BackdoorNinja says:</AlertTitle>
                 <AlertDescription>
                     {results.response}
                     {results.matchTip && <span className="block mt-1">✨ {results.matchTip}</span>}
@@ -197,7 +183,7 @@ export default function ScraperPage() {
                          {job.estimatedSalary && <p className="text-sm font-semibold">Estimated Salary: {job.estimatedSalary}</p>}
                     </CardContent>
                     <CardFooter className="flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-                        <Button asChild className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90">
+                        <Button asChild className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90">
                             <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
                         </Button>
                         <Button variant="outline" className="w-full sm:w-auto">Auto-Apply with AI</Button>
@@ -213,6 +199,12 @@ export default function ScraperPage() {
                     </p>
                     </CardContent>
                 </Card>
+            )}
+
+            {results.jobs.length > 0 && (
+                <div className="flex justify-center mt-6">
+                    <Button variant="outline" size="lg">LOAD 20 MORE (∞)</Button>
+                </div>
             )}
          </div>
       )}
