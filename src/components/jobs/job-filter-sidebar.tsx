@@ -57,9 +57,15 @@ const allLocations = [
 ];
 
 
-export function JobFilterSidebar() {
+export function JobFilterSidebar({ onSearch }: { onSearch: (filters: any) => void }) {
     const [salary, setSalary] = useState([20000, 150000]);
     const [locationSearch, setLocationSearch] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const handleApplyFilters = () => {
+        // In a real app, you would gather all filter states here
+        onSearch({ query: searchQuery });
+    };
 
     const filteredLocations = allLocations.filter(location => 
         location.label.toLowerCase().includes(locationSearch.toLowerCase())
@@ -69,7 +75,12 @@ export function JobFilterSidebar() {
     <aside className="sticky top-20 h-[calc(100vh-80px)] w-full max-w-[280px] border-r bg-card p-4 flex-col gap-6 overflow-y-auto max-h-screen hidden md:flex">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Search hidden jobs..." className="pl-10" />
+        <Input 
+            placeholder="Search live hidden jobs..." 
+            className="pl-10"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+        />
       </div>
 
       <Accordion type="multiple" defaultValue={['sector', 'location', 'salary']} className="w-full">
@@ -103,7 +114,7 @@ export function JobFilterSidebar() {
                 {filteredLocations.map(location => (
                     <div key={location.id} className="flex items-center space-x-2">
                         <Checkbox id={`loc-${location.id}`} />
-                        <Label htmlFor={`loc-${location.id}`}>{location.label}</Label>
+                        <Label htmlFor={`loc-${location.id}`} className="font-normal">{location.label}</Label>
                     </div>
                 ))}
             </div>
@@ -136,20 +147,12 @@ export function JobFilterSidebar() {
                     <Label htmlFor="exp-fresh">Fresh</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="0-1" id="exp-0-1" />
-                    <Label htmlFor="exp-0-1">0-1 yr</Label>
+                    <RadioGroupItem value="0-3" id="exp-0-3" />
+                    <Label htmlFor="exp-0-3">0-3 yrs</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="1-3" id="exp-1-3" />
-                    <Label htmlFor="exp-1-3">1-3 yrs</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="3-5" id="exp-3-5" />
-                    <Label htmlFor="exp-3-5">3-5 yrs</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="5+" id="exp-5+" />
-                    <Label htmlFor="exp-5+">5+ yrs</Label>
+                    <RadioGroupItem value="3+" id="exp-3+" />
+                    <Label htmlFor="exp-3+">3+ yrs</Label>
                 </div>
             </RadioGroup>
           </AccordionContent>
@@ -170,10 +173,6 @@ export function JobFilterSidebar() {
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="contract" id="type-contract" />
                     <Label htmlFor="type-contract">Contract</Label>
-                </div>
-                 <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="internship" id="type-internship" />
-                    <Label htmlFor="type-internship">Internship</Label>
                 </div>
             </RadioGroup>
           </AccordionContent>
@@ -209,19 +208,15 @@ export function JobFilterSidebar() {
             <RadioGroup defaultValue="newest" className="mt-2 space-y-2">
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="newest" id="sort-newest" />
-                    <Label htmlFor="sort-newest">Newest First</Label>
+                    <Label htmlFor="sort-newest">Newest</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="salary" id="sort-salary" />
-                    <Label htmlFor="sort-salary">Highest Salary</Label>
+                    <Label htmlFor="sort-salary">Salary</Label>
                 </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="score" id="sort-score" />
-                    <Label htmlFor="sort-score">Hidden Score</Label>
-                </div>
-                <div className="flex items-center space-x-2">
+                 <div className="flex items-center space-x-2">
                     <RadioGroupItem value="expiry" id="sort-expiry" />
-                    <Label htmlFor="sort-expiry">Expiry Soonest</Label>
+                    <Label htmlFor="sort-expiry">Closing Soon</Label>
                 </div>
             </RadioGroup>
           </AccordionContent>
@@ -230,9 +225,9 @@ export function JobFilterSidebar() {
 
       <Separator />
 
-      <div className="space-y-2">
-        <Button className="w-full">Apply Filters</Button>
-        <Button variant="ghost" className="w-full">Reset All</Button>
+      <div className="space-y-2 mt-auto">
+        <Button className="w-full" onClick={handleApplyFilters}>Apply Filters</Button>
+        <Button variant="ghost" className="w-full">Reset</Button>
       </div>
     </aside>
   );
