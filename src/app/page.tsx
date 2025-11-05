@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, Heart, GraduationCap, Search } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
@@ -14,6 +14,9 @@ import { Separator } from '@/components/ui/separator';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { LoadingOverlay } from '@/components/loading-overlay';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type JobCardData = AiScraperOutput['jobs'][0];
 
@@ -35,11 +38,20 @@ const getDateBadgeClass = (days: number): string => {
     return "text-green-500 font-bold";
 };
 
+const parseSalary = (salary: string | undefined): number => {
+    if (!salary) return 0;
+    const match = salary.match(/PKR (\d+)k/);
+    return match ? parseInt(match[1], 10) * 1000 : 0;
+}
+
 export default function JobDiscoveryPage() {
   const [results, setResults] = useState<AiScraperOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
+  const [sectorFilter, setSectorFilter] = useState('all');
+  const [sortOption, setSortOption] = useState('date');
+
 
   const toggleSaveJob = (jobId: string) => {
     setSavedJobs(prev => {
@@ -57,7 +69,7 @@ export default function JobDiscoveryPage() {
     const fetchJobs = async () => {
       setIsLoading(true);
       try {
-        const scraperResult = await aiScraper({ keywords: "govt job", sector: "govt" });
+        const scraperResult = await aiScraper({ keywords: "job", sector: "private" });
         setResults(scraperResult);
       } catch (error) {
         console.error('Scraping failed:', error);
@@ -68,16 +80,46 @@ export default function JobDiscoveryPage() {
     fetchJobs();
   }, []);
 
-  const filteredJobs = results?.jobs.filter(job => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      job.title.toLowerCase().includes(query) ||
-      job.company.toLowerCase().includes(query) ||
-      job.location.toLowerCase().includes(query) ||
-      job.snippet.toLowerCase().includes(query)
-    );
-  }) || [];
+  const filteredJobs = useMemo(() => {
+    if (!results) return [];
+
+    let jobs = results.jobs;
+
+    // Filter by search query
+    if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        jobs = jobs.filter(job => 
+            job.title.toLowerCase().includes(query) ||
+            job.company.toLowerCase().includes(query) ||
+            job.location.toLowerCase().includes(query) ||
+            job.snippet.toLowerCase().includes(query)
+        );
+    }
+
+    // Filter by sector
+    if (sectorFilter !== 'all') {
+        jobs = jobs.filter(job => {
+            if (sectorFilter === 'govt') return job.title.toLowerCase().includes('govt');
+            if (sectorFilter === 'private') return !job.title.toLowerCase().includes('govt');
+            return true;
+        });
+    }
+
+    // Sort jobs
+    jobs.sort((a, b) => {
+        switch (sortOption) {
+            case 'salary-asc':
+                return parseSalary(a.estimatedSalary) - parseSalary(b.estimatedSalary);
+            case 'salary-desc':
+                return parseSalary(b.estimatedSalary) - parseSalary(a.estimatedSalary);
+            case 'date':
+            default:
+                return parseISO(b.lastDate || '1970-01-01').getTime() - parseISO(a.lastDate || '1970-01-01').getTime();
+        }
+    });
+
+    return jobs;
+  }, [results, searchQuery, sectorFilter, sortOption]);
 
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8">
@@ -90,7 +132,7 @@ export default function JobDiscoveryPage() {
             </Badge>
         )}
       </div>
-       <div className="flex w-full max-w-lg items-center space-x-2 mx-auto mb-6">
+       <div className="flex w-full max-w-lg items-center space-x-2 mx-auto mb-4">
             <Input
                 type="search"
                 placeholder="Search displayed jobs..."
@@ -102,6 +144,35 @@ export default function JobDiscoveryPage() {
                 <Search className="mr-2 h-5 w-5" /> Search
             </Button>
         </div>
+
+        <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 mb-6">
+            <RadioGroup value={sectorFilter} onValueChange={setSectorFilter} className="flex items-center gap-4">
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="all" id="r-all" />
+                    <Label htmlFor="r-all">All</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="govt" id="r-govt" />
+                    <Label htmlFor="r-govt">Government</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="private" id="r-private" />
+                    <Label htmlFor="r-private">Private</Label>
+                </div>
+            </RadioGroup>
+            <Select value={sortOption} onValueChange={setSortOption}>
+                <SelectTrigger className="w-full md:w-[240px]">
+                    <SelectValue placeholder="Sort by..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="date">Sort by Newest</SelectItem>
+                    <SelectItem value="salary-asc">Salary: Low to High</SelectItem>
+                    <SelectItem value="salary-desc">Salary: High to Low</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+
+
       <p className="text-muted-foreground mb-6 text-center">
         A live, curated feed of jobs from reputable Pakistani companies. For powerful filtering, use our <Link href="/advanced-search" className="text-primary underline">Advanced Search</Link>.
       </p>
@@ -126,7 +197,7 @@ export default function JobDiscoveryPage() {
                                             </CardDescription>
                                         </div>
                                          <Button variant={isSaved ? "default" : "outline"} size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>
-                                            <Heart className={cn("h-6 w-6", isSaved ? "text-primary-foreground fill-current" : "text-primary")} />
+                                            <Heart className={cn("h-6 w-6", isSaved && "fill-current text-primary-foreground")} />
                                             <span className="sr-only">Save job</span>
                                         </Button>
                                     </div>
