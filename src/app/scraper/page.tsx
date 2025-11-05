@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,6 +20,8 @@ import { autoApplyBot, type AutoApplyBotOutput } from '@/ai/flows/auto-apply-bot
 import { userProfileData } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { JobFilterBar, type FilterState } from '@/components/jobs/job-filter-bar';
+
 
 const scraperFormSchema = z.object({
   keywords: z.string().min(3, { message: 'Please enter at least 3 characters.' }),
@@ -64,7 +66,7 @@ function AutoApplyModal({ job, onClose, userProfile }: { job: JobCard | null, on
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Bot /> AutoApplyBot Status
+            <Bot /> AutoApply Status
           </DialogTitle>
           {job && <DialogDescription>Applying to {job.title} at {job.company}...</DialogDescription>}
         </DialogHeader>
@@ -72,7 +74,7 @@ function AutoApplyModal({ job, onClose, userProfile }: { job: JobCard | null, on
           {isApplying && (
             <div className="flex items-center justify-center gap-2 text-muted-foreground">
               <LoaderCircle className="animate-spin" />
-              <span>AutoApplyBot is navigating and filling the form...</span>
+              <span>AutoApply is navigating and filling the form...</span>
             </div>
           )}
           {applicationStatus?.status === 'Applied' && (
@@ -116,6 +118,25 @@ export default function ScraperPage() {
   const [results, setResults] = useState<AiScraperOutput | null>(null);
   const [selectedSector, setSelectedSector] = useState<Sector | null>(null);
   const [jobForAutoApply, setJobForAutoApply] = useState<JobCard | null>(null);
+  const [filters, setFilters] = useState<FilterState>({
+    location: 'all',
+    salary: [20000, 100000],
+    experience: 'all',
+    jobType: 'all',
+  });
+
+  const filteredJobs = useMemo(() => {
+    if (!results) return [];
+    let jobs = results.jobs;
+
+    if (filters.location !== 'all') {
+      jobs = jobs.filter(job => job.location.toLowerCase().includes(filters.location.toLowerCase()));
+    }
+    
+    // Note: Salary, experience, and job type filters are not implemented on the mocked AI response
+    
+    return jobs;
+  }, [results, filters]);
 
   const form = useForm<ScraperFormValues>({
     resolver: zodResolver(scraperFormSchema),
@@ -269,9 +290,11 @@ export default function ScraperPage() {
                     {results.matchTip && <span className="block mt-1 font-semibold text-accent">✨ {results.matchTip}</span>}
                 </AlertDescription>
             </Alert>
+
+            <JobFilterBar filters={filters} onFiltersChange={setFilters} />
             
-            {results.jobs.length > 0 ? (
-                results.jobs.map((job, index) => (
+            {filteredJobs.length > 0 ? (
+                filteredJobs.map((job, index) => (
                 <Card key={index} className="transition-all duration-300 hover:border-primary hover:shadow-xl animate-fade-in" style={{animationDelay: `${index * 100}ms`, animationFillMode: 'backwards'}}>
                     <CardHeader>
                         <div className="flex justify-between items-start gap-4">
@@ -309,7 +332,7 @@ export default function ScraperPage() {
                     <CardContent>
                     <h3 className="text-2xl font-bold">No Backdoor Jobs Found</h3>
                     <p className="text-muted-foreground mt-2">
-                        Try refining your search keywords for the {selectedSector} sector.
+                        Try refining your search keywords or filters for the {selectedSector} sector.
                     </p>
                     </CardContent>
                 </Card>
