@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 
 const mainLinks = [
-  { href: '/', label: 'Home'},
   { href: '/', label: 'Job Discover'},
   { href: '/advanced-search', label: 'Advanced Search'},
 ];

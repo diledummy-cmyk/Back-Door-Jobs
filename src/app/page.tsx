@@ -54,15 +54,15 @@ export default function JobDiscoveryPage() {
 
   return (
     <div className="container mx-auto">
-      <div className="flex justify-between items-center mb-4">
+      <div className="text-center mb-4">
         <h1 className="text-3xl font-bold tracking-tight">Authentic Open Jobs</h1>
-        {results?.totalJobs && (
-            <Badge variant="secondary" className="text-base py-1 px-3">
+         {results?.totalJobs && (
+            <Badge variant="secondary" className="text-base py-1 px-3 mt-2">
                 TOTAL: {results.totalJobs}+ Live Authentic Jobs
             </Badge>
         )}
       </div>
-      <p className="text-muted-foreground mb-6">
+      <p className="text-muted-foreground mb-6 text-center">
         A live, curated feed of jobs from reputable Pakistani companies. For powerful filtering, use our <Link href="/advanced-search" className="text-primary underline">Advanced Search</Link>.
       </p>
       
