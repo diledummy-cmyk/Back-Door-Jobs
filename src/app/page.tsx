@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, Heart, GraduationCap } from 'lucide-react';
+import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, Heart, GraduationCap, Search } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { aiScraper, type AiScraperOutput } from '@/ai/flows/ai-scraper';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import Link from 'next/link';
+import { Input } from '@/components/ui/input';
 
 type JobCard = AiScraperOutput['jobs'][0];
 
@@ -37,6 +38,19 @@ export default function JobDiscoveryPage() {
   const [results, setResults] = useState<AiScraperOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
+
+  const handleSearch = async (query: string) => {
+      if (!query) return;
+      setIsLoading(true);
+      try {
+        const scraperResult = await aiScraper({ keywords: query });
+        setResults(scraperResult);
+      } catch (error) {
+        console.error('Scraping failed:', error);
+      } finally {
+        setIsLoading(false);
+      }
+  }
 
   const toggleSaveJob = (jobId: string) => {
     setSavedJobs(prev => {
@@ -75,6 +89,24 @@ export default function JobDiscoveryPage() {
             </Badge>
         )}
       </div>
+       <div className="flex w-full max-w-lg items-center space-x-2 mx-auto mb-6">
+            <Input
+                type="search"
+                placeholder="e.g., 'React Developer in Lahore'"
+                className="h-12 text-base"
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                        handleSearch(e.currentTarget.value);
+                    }
+                }}
+            />
+            <Button type="submit" size="lg" onClick={() => {
+                const input = document.querySelector('input[type="search"]') as HTMLInputElement;
+                handleSearch(input?.value);
+            }}>
+                <Search className="mr-2 h-5 w-5" /> Search
+            </Button>
+        </div>
       <p className="text-muted-foreground mb-6 text-center">
         A live, curated feed of jobs from reputable Pakistani companies. For powerful filtering, use our <Link href="/advanced-search" className="text-primary underline">Advanced Search</Link>.
       </p>
