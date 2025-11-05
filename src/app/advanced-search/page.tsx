@@ -208,16 +208,18 @@ export default function AdvancedSearchPage() {
                                                   <Briefcase className="h-4 w-4"/> {job.company}
                                                 </CardDescription>
                                             </div>
-                                            <Badge variant={job.backdoorScore > 7 ? 'destructive' : 'secondary'} className="text-sm py-1 px-3 shrink-0">
-                                                <BadgePercent className="h-3 w-3 mr-1" /> {job.backdoorScore}/10
-                                            </Badge>
+                                            {job.vacancies && (
+                                                <div className="flex items-center gap-2 text-primary font-bold">
+                                                    <Users className="h-4 w-4"/>
+                                                    <span>{job.vacancies} Vacancies</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </CardHeader>
                                     <CardContent className="flex-grow space-y-3">
                                         <p className="text-sm text-muted-foreground line-clamp-3">{job.snippet}</p>
                                         <div className="space-y-2 text-sm text-muted-foreground">
                                             <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
-                                            {job.vacancies && <div className="flex items-center gap-2"><Users className="h-4 w-4"/> <strong>Vacancies:</strong> {job.vacancies}</div>}
                                             {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
                                         </div>
                                     </CardContent>
