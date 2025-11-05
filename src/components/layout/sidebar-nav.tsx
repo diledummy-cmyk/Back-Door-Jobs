@@ -9,10 +9,7 @@ const mainLinks = [
   { href: '/', label: 'Job Discover'},
   { href: '/advanced-search', label: 'Advanced Search'},
   { href: '/saved', label: 'Saved'},
-];
-
-const userLinks = [
-    { href: '/applications', label: 'Applied'},
+  { href: '/applications', label: 'Applied'},
 ];
 
 const secondaryLinks = [
@@ -42,7 +39,6 @@ export function HorizontalNav() {
       className="hidden md:flex items-center gap-6"
     >
       {mainLinks.map(renderLink)}
-      {user && userLinks.map(renderLink)}
       {secondaryLinks.map(renderLink)}
     </nav>
   );
