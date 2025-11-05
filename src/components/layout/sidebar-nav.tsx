@@ -7,8 +7,7 @@ import { useUser } from '@/firebase';
 
 const mainLinks = [
   { href: '/', label: 'Home'},
-  { href: '/scraper', label: 'Job Discover'},
-  { href: '/matches', label: 'Browse Jobs'},
+  { href: '/matches', label: 'Job Discover'},
 ];
 
 const userLinks = [
