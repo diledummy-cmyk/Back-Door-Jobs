@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { LoaderCircle, Search, WandSparkles, Bot, CheckCircle, MailWarning, Briefcase, MapPin, AlertCircle } from 'lucide-react';
+import { LoaderCircle, Search, WandSparkles, Bot, CheckCircle, MailWarning, Briefcase, MapPin, AlertCircle, Building, Users } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,6 +19,7 @@ import { aiScraper, type AiScraperOutput, type AiScraperInput } from '@/ai/flows
 import { autoApplyBot, type AutoApplyBotOutput } from '@/ai/flows/auto-apply-bot';
 import { userProfileData } from '@/lib/data';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 const scraperFormSchema = z.object({
   keywords: z.string().min(3, { message: 'Please enter at least 3 characters.' }),
@@ -128,7 +129,7 @@ export default function ScraperPage() {
       toast({
         variant: 'destructive',
         title: 'Sector Not Selected',
-        description: 'Please select either Government or Private jobs.',
+        description: 'Please select a job sector to begin scraping.',
       });
       return;
     }
@@ -153,10 +154,10 @@ export default function ScraperPage() {
   useEffect(() => {
     const query = searchParams.get('q');
     const sector = searchParams.get('sector') as Sector;
-    if (query) {
-      form.setValue('keywords', query);
-      if (sector && ['govt', 'private'].includes(sector)) {
-        setSelectedSector(sector);
+    if (sector && ['govt', 'private'].includes(sector)) {
+      setSelectedSector(sector);
+       if (query) {
+        form.setValue('keywords', query);
         onSubmit({ keywords: query });
       }
     }
@@ -167,91 +168,104 @@ export default function ScraperPage() {
     const keywords = form.getValues('keywords');
     if (keywords) {
       onSubmit({ keywords });
-    } else {
-        form.setFocus('keywords');
     }
   }
 
   return (
-    <div className="container flex flex-col gap-6 animate-fade-in">
-      <div>
-        <h1 className="flex items-center gap-2">
+    <div className="container flex flex-col gap-8 animate-fade-in py-8">
+      <div className="text-center max-w-2xl mx-auto">
+        <h1 className="flex items-center justify-center gap-3 text-4xl font-bold">
           <WandSparkles className="h-8 w-8 text-primary" />
-          BackdoorNinja SEARCH UI
+          AI Job Scraper
         </h1>
-        <p className="text-muted-foreground">
-          🔴 GOVT or 🔵 PRIVATE? Pick one → I’ll dig 50+ hidden jobs in 10 sec.
+        <p className="text-muted-foreground mt-2 text-lg">
+          Select a sector, enter your keywords, and let BackdoorNinja find hidden jobs for you.
         </p>
       </div>
 
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <button
-            onClick={() => handleSectorSelect('govt')}
-            className={cn(
-                "group w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-red-600 to-red-800 hover:shadow-2xl hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-accent",
-                selectedSector === 'govt' && 'ring-4 ring-accent -translate-y-1 shadow-2xl'
-            )}
-          >
-            <h3 className="text-xl font-bold">GOVT JOBS</h3>
-            <p className="text-sm opacity-80 mt-1">FPSC • PPSC • NTS • PSUs • .gov.pk</p>
-          </button>
-          <button
-            onClick={() => handleSectorSelect('private')}
-            className={cn(
-                "group w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-blue-700 to-blue-900 hover:shadow-2xl hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-accent",
-                selectedSector === 'private' && 'ring-4 ring-accent -translate-y-1 shadow-2xl'
-            )}
-          >
-            <h3 className="text-xl font-bold">PRIVATE JOBS</h3>
-            <p className="text-sm opacity-80 mt-1">Banks • IT • Telecom • FMCG • .pk Firms</p>
-          </button>
-        </div>
+      <Card className="max-w-3xl mx-auto w-full shadow-lg">
+        <CardContent className="p-6 space-y-6">
+          <div className="space-y-2 text-center">
+            <h3 className="font-semibold">1. Choose a Sector</h3>
+            <p className="text-sm text-muted-foreground">Focus your search on either government or private organizations.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button
+              onClick={() => handleSectorSelect('govt')}
+              className={cn(
+                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-200",
+                  selectedSector === 'govt' 
+                    ? 'border-primary bg-primary/5' 
+                    : 'border-border hover:border-primary/50 hover:bg-muted/50'
+              )}
+            >
+              <Building className="h-8 w-8 text-destructive" />
+              <h4 className="text-lg font-semibold">Government Jobs</h4>
+              <p className="text-sm text-muted-foreground text-center">PSUs, Federal & Provincial Depts.</p>
+            </button>
+            <button
+              onClick={() => handleSectorSelect('private')}
+              className={cn(
+                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-200",
+                  selectedSector === 'private'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:border-primary/50 hover:bg-muted/50'
+              )}
+            >
+              <Users className="h-8 w-8 text-primary" />
+              <h4 className="text-lg font-semibold">Private Jobs</h4>
+              <p className="text-sm text-muted-foreground text-center">Tech, Banks, Telecom, FMCG & more.</p>
+            </button>
+          </div>
       
-        <Card className="shadow-lg">
-            <CardContent className="p-6">
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col sm:flex-row items-end gap-4">
-                    <FormField
-                        control={form.control}
-                        name="keywords"
-                        render={({ field }) => (
-                        <FormItem className="flex-1 w-full">
-                            <FormLabel className="font-semibold">Job Keywords</FormLabel>
-                            <FormControl>
-                            <div className="relative">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                <Input placeholder="e.g., 'data entry operator' or 'react developer'" {...field} className="pl-10 h-12 text-base shadow-inner" disabled={!selectedSector} />
-                            </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    <Button type="submit" disabled={isLoading || !selectedSector} size="lg">
-                        {isLoading ? (
-                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                        <Bot className="mr-2 h-4 w-4" />
-                        )}
-                        Scrape Jobs
-                    </Button>
-                    </form>
-                </Form>
-            </CardContent>
-        </Card>
-      </div>
+          <div className={cn('space-y-4 transition-opacity duration-500', !selectedSector ? 'opacity-40 pointer-events-none' : 'opacity-100')}>
+            <Separator />
+             <div className="space-y-2 text-center">
+                <h3 className="font-semibold">2. Enter Keywords</h3>
+                <p className="text-sm text-muted-foreground">Provide a job title or skill to start scraping.</p>
+             </div>
+              <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-start gap-4">
+                  <FormField
+                      control={form.control}
+                      name="keywords"
+                      render={({ field }) => (
+                      <FormItem className="flex-1 w-full">
+                          <FormControl>
+                          <div className="relative">
+                              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                              <Input placeholder="e.g., 'data entry operator' or 'react developer'" {...field} className="pl-10 h-12 text-base shadow-inner bg-background/50" disabled={!selectedSector || isLoading} />
+                          </div>
+                          </FormControl>
+                          <FormMessage />
+                      </FormItem>
+                      )}
+                  />
+                  <Button type="submit" disabled={isLoading || !selectedSector} size="lg" className="h-12">
+                      {isLoading ? (
+                      <LoaderCircle className="mr-2 h-5 w-5 animate-spin" />
+                      ) : (
+                      <Bot className="mr-2 h-5 w-5" />
+                      )}
+                      <span>Scrape</span>
+                  </Button>
+                  </form>
+              </Form>
+            </div>
+        </CardContent>
+      </Card>
       
       {isLoading && (
-        <div className="flex items-center justify-center gap-4 text-muted-foreground py-12">
-            <LoaderCircle className="h-8 w-8 animate-spin text-primary"/>
-            <p className="text-xl">BackdoorNinja is digging for {selectedSector} jobs...</p>
+        <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground py-12">
+            <LoaderCircle className="h-10 w-10 animate-spin text-primary"/>
+            <p className="text-xl font-semibold">BackdoorNinja is digging for {selectedSector} jobs...</p>
+            <p>This can take a few moments. Please wait.</p>
         </div>
       )}
 
       {results && (
          <div className="space-y-6">
-            <Alert className="bg-card shadow">
+            <Alert className="bg-card shadow-sm border border-border">
                 <Bot className="h-4 w-4 text-primary" />
                 <AlertTitle className="font-bold">BackdoorNinja says:</AlertTitle>
                 <AlertDescription>
@@ -262,14 +276,14 @@ export default function ScraperPage() {
             
             {results.jobs.length > 0 ? (
                 results.jobs.map((job, index) => (
-                <Card key={index} className="transition-all duration-300 hover:border-accent hover:shadow-xl animate-fade-in" style={{animationDelay: `${index * 100}ms`, animationFillMode: 'backwards'}}>
+                <Card key={index} className="transition-all duration-300 hover:border-primary hover:shadow-xl animate-fade-in" style={{animationDelay: `${index * 100}ms`, animationFillMode: 'backwards'}}>
                     <CardHeader>
                         <div className="flex justify-between items-start gap-4">
                             <div>
                                 <CardTitle className="text-xl">{job.title}</CardTitle>
-                                <CardDescription className="flex items-center gap-4">
-                                  <span className="flex items-center gap-2"><Briefcase/> {job.company}</span>
-                                  <span className="flex items-center gap-2"><MapPin/> {job.location}</span>
+                                <CardDescription className="flex items-center gap-4 mt-1">
+                                  <span className="flex items-center gap-1.5"><Briefcase className="h-4 w-4"/> {job.company}</span>
+                                  <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4"/> {job.location}</span>
                                 </CardDescription>
                             </div>
                             <Badge variant={job.backdoorScore > 7 ? 'destructive' : 'secondary'} className="text-sm py-1 px-3 shrink-0">
@@ -280,7 +294,7 @@ export default function ScraperPage() {
                     <CardContent>
                         <p className="text-sm text-muted-foreground mb-4">{job.snippet}</p>
                         <div className="flex flex-wrap gap-2">
-                        {job.alert && <Badge variant="outline" className="border-accent text-accent">{job.alert}</Badge>}
+                        {job.alert && <Badge variant="outline" className="border-amber-500 text-amber-600">{job.alert}</Badge>}
                          {job.estimatedSalary && <Badge variant="secondary">Est. Salary: {job.estimatedSalary}</Badge>}
                         </div>
                     </CardContent>
@@ -307,7 +321,7 @@ export default function ScraperPage() {
 
             {results.jobs.length > 0 && (
                 <div className="flex justify-center mt-6">
-                    <Button variant="outline" size="lg">LOAD 20 MORE (∞)</Button>
+                    <Button variant="outline" size="lg">Load 20 More</Button>
                 </div>
             )}
          </div>
