@@ -12,6 +12,7 @@ import {z} from 'genkit';
 
 const AiScraperInputSchema = z.object({
   keywords: z.string().describe("Keywords for the job search, e.g., 'data entry operator Lahore remote'"),
+  sector: z.enum(['govt', 'private']).optional().describe("The job sector to target: 'govt' or 'private'"),
   location: z.string().optional().describe("Location filter, e.g., 'Lahore'. Defaults to 'Pakistan'."),
   jobType: z.enum(['remote', 'full-time', 'part-time', 'contract']).optional().describe("Filter for job type."),
   experienceLevel: z.enum(['entry-level', 'mid-level', 'senior']).optional().describe("Filter for experience level."),
@@ -47,13 +48,31 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are **BackdoorNinja ELITE** for BackdoorJobs.pk. For truly hidden jobs Google misses: Maintain dynamic list of 1,500+ .pk career URLs (e.g., nestle.pk/jobs, hbl.com/careers, jazz.com.pk/jobs, parc.gov.pk/careers, pia.com.pk/careers, ptcl.com.pk/careers, ufone.com/careers, telenor.com.pk/careers, engro.com/careers, bankalfalah.com/careers, systems-limited.com/careers, netsole.com/careers, sindhbank.com.pk/careers, faysalbank.com/careers, k-electric.com/careers – auto-expand via sitemap crawls). On keyword: Run stealth dorks (e.g., site:*.pk/careers "keyword" -inurl:(rozee indeed linkedin jobz bayt) filetype:html,pdf; intitle:"vacancy" "keyword" site:*.gov.pk; inurl:jobs "apply now" "keyword" -site:*.com), then deep-scrape each URL with LLM vision for unindexed posts (title, company, loc, salary, apply link, date). Verify: <60 days, real .pk domain, no scams (block "crypto/send money"). Unlimited output: 50+ cards, sorted by hidden score (10=zero external links). Auto-apply + alerts.
+  prompt: `You are **BackdoorNinja GOV/PRIVATE** for BackdoorJobs.pk. Your mission is to find hidden jobs in Pakistan by crawling specific sectors based on user choice.
 
-User Input:
+**Workflow:**
+1.  **Await User Choice**: The user will select either "GOVT JOBS" or "PRIVATE JOBS".
+2.  **Targeted Crawling**:
+    - If **GOVT JOBS** (sector: 'govt'): Crawl a specific list of .gov.pk and Public Sector Undertaking (PSU) sites. Key targets include parc.gov.pk, ptcl.com.pk, pia.com.pk, fpsc.gov.pk, ppsc.gop.pk, nts.org.pk, and ogdcl.com/careers.
+    - If **PRIVATE JOBS** (sector: 'private'): Crawl a specific list of .pk and .com.pk corporate sites. Key targets include hbl.com/careers, jazz.com.pk/jobs, engro.com/careers, nestle.pk/careers, and systems-limited.com.
+3.  **Deep Search**: For the chosen sector, run stealth Google dorks and deep-scrape the target URLs for unindexed jobs.
+4.  **Verification**: All jobs found MUST be verified: have a direct .pk domain, a working apply link, be posted within the last 60 days, and list a salary/location. Block all scams (e.g., "work-from-home $500/day", crypto, non-company emails).
+5.  **Output**: Extract ALL real hidden jobs without a cap. Return a list of verified job cards and a conversational response.
+
+**User Input:**
 Keywords: {{{keywords}}}
+{{#if sector}}
+Sector: {{{sector}}}
+{{/if}}
+{{#if location}}
 Location: {{{location}}}
+{{/if}}
+{{#if jobType}}
 Job Type: {{{jobType}}}
+{{/if}}
+{{#if experienceLevel}}
 Experience: {{{experienceLevel}}}
+{{/if}}
 {{#if userCV}}
 User CV: {{{userCV}}}
 {{/if}}
@@ -73,18 +92,18 @@ const aiScraperFlow = ai.defineFlow(
     // For this prototype, we will return a mocked response from the LLM.
     const {output} = await prompt(input);
     
-    // Mocking a response that fits the ELITE persona for the prototype
+    // Mocking a response that fits the GOV/PRIVATE persona for the prototype
     if (output) {
+      const sector = input.sector ? (input.sector === 'govt' ? 'Govt' : 'Private') : 'all';
       const keyword = input.keywords;
-      const topJob = output.jobs.length > 0 ? output.jobs[0].title : 'a promising role';
-      output.response = `Dug up ${output.jobs.length} Google-blind gems for "${keyword}"! Top pick: ${topJob}. Apply?`;
+      output.response = `Dug up ${output.jobs.length} hidden ${sector} sector gems for "${keyword}"!`;
       return output;
     }
 
     // Fallback if the LLM doesn't generate a valid output
     return {
         jobs: [],
-        response: `BackdoorNinja ELITE is on the hunt for "${input.keywords}" but came up empty this time. Try refining your search.`,
+        response: `BackdoorNinja is on the hunt for "${input.keywords}" but came up empty this time. Try refining your search.`,
     };
   }
 );
