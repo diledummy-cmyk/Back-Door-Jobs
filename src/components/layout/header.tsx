@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Bell, Search, Building } from 'lucide-react';
 import {
   DropdownMenu,
@@ -15,6 +18,17 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { userProfileData } from '@/lib/data.tsx';
 
 export function Header() {
+  const router = useRouter();
+
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const searchQuery = formData.get('search') as string;
+    if (searchQuery.trim()) {
+      router.push(`/scraper?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
   return (
     <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30">
       <SidebarTrigger className="md:hidden" />
@@ -25,12 +39,16 @@ export function Header() {
         </h1>
       </div>
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
-        <form className="ml-auto flex-1 sm:flex-initial">
+        <form
+          className="ml-auto flex-1 sm:flex-initial"
+          onSubmit={handleSearch}
+        >
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Search jobs..."
+              name="search"
+              placeholder="Search jobs with AI..."
               className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px] bg-background"
             />
           </div>

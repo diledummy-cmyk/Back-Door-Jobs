@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -23,13 +24,14 @@ type ScraperFormValues = z.infer<typeof scraperFormSchema>;
 
 export default function ScraperPage() {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<AiScraperOutput | null>(null);
 
   const form = useForm<ScraperFormValues>({
     resolver: zodResolver(scraperFormSchema),
     defaultValues: {
-      keywords: '',
+      keywords: searchParams.get('q') || '',
     },
   });
 
@@ -50,6 +52,14 @@ export default function ScraperPage() {
       setIsLoading(false);
     }
   }
+
+  useEffect(() => {
+    const query = searchParams.get('q');
+    if (query) {
+      form.setValue('keywords', query);
+      onSubmit({ keywords: query });
+    }
+  }, [searchParams, form]);
 
   return (
     <div className="flex flex-col gap-6">
