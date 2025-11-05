@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -77,7 +78,7 @@ export default function SavedJobsPage() {
                                             </CardDescription>
                                         </div>
                                         <Button variant="ghost" size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.id)}>
-                                            <Heart className={cn("h-6 w-6", isSaved ? "text-red-500 fill-current" : "text-muted-foreground")} />
+                                            <Heart className={cn("h-6 w-6", isSaved ? "text-primary fill-current" : "text-muted-foreground")} />
                                             <span className="sr-only">Save job</span>
                                         </Button>
                                     </div>
