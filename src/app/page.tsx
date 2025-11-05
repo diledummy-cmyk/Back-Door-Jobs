@@ -9,7 +9,8 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Clock, MapPin } from 'lucide-react';
+import { Briefcase, CalendarDays, Clock, MapPin } from 'lucide-react';
+import { format } from 'date-fns';
 
 export default function Home() {
   return (
@@ -37,15 +38,27 @@ export default function Home() {
               <p className="text-sm text-muted-foreground flex-grow line-clamp-3">
                 {job.description}
               </p>
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <div className="flex items-center gap-1">
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
                   <span>{job.location}</span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
                   <span>{job.postedAt}</span>
                 </div>
+                {job.postings && (
+                    <div className="flex items-center gap-2">
+                        <Briefcase className="h-4 w-4" />
+                        <span>{job.postings} opening{job.postings > 1 ? 's' : ''}</span>
+                    </div>
+                )}
+                {job.lastDate && (
+                    <div className="flex items-center gap-2">
+                        <CalendarDays className="h-4 w-4" />
+                        <span>Apply by {format(new Date(job.lastDate), 'PPP')}</span>
+                    </div>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">{job.type}</Badge>

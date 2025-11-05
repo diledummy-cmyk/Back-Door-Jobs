@@ -18,6 +18,8 @@ export type Job = {
   logoComponent: React.ReactNode;
   postedAt: string;
   type: 'Full-time' | 'Part-time' | 'Contract';
+  postings?: number;
+  lastDate?: string;
 };
 
 export type Application = {

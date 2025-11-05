@@ -25,6 +25,8 @@ export const jobsData: Job[] = [
     logoComponent: <TechlogixLogo />,
     postedAt: '2 days ago',
     type: 'Full-time',
+    postings: 2,
+    lastDate: '2024-07-30',
   },
   {
     id: 'job-2',
@@ -35,6 +37,8 @@ export const jobsData: Job[] = [
     logoComponent: <NetsolLogo />,
     postedAt: '5 days ago',
     type: 'Full-time',
+    postings: 1,
+    lastDate: '2024-08-15',
   },
   {
     id: 'job-3',
@@ -45,6 +49,8 @@ export const jobsData: Job[] = [
     logoComponent: <HblLogo />,
     postedAt: '1 week ago',
     type: 'Full-time',
+    postings: 1,
+    lastDate: '2024-08-10',
   },
   {
     id: 'job-4',
@@ -55,6 +61,8 @@ export const jobsData: Job[] = [
     logoComponent: <SystemsLogo />,
     postedAt: '3 hours ago',
     type: 'Contract',
+    postings: 3,
+    lastDate: '2024-07-25',
   },
   {
     id: 'job-5',
@@ -65,6 +73,8 @@ export const jobsData: Job[] = [
     logoComponent: <UfoneLogo />,
     postedAt: '1 day ago',
     type: 'Full-time',
+    postings: 2,
+    lastDate: '2024-08-05',
   },
   {
     id: 'job-6',
@@ -75,6 +85,8 @@ export const jobsData: Job[] = [
     logoComponent: <JazzLogo />,
     postedAt: '10 days ago',
     type: 'Part-time',
+    postings: 1,
+    lastDate: '2024-08-20',
   }
 ];
 
