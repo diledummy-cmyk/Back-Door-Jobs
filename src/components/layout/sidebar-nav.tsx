@@ -7,11 +7,12 @@ import { useUser } from '@/firebase';
 
 const mainLinks = [
   { href: '/', label: 'Home'},
-  { href: '/advanced-search', label: 'Job Discover'},
+  { href: '/advanced-search', label: 'Advanced Search'},
 ];
 
 const userLinks = [
     { href: '/applications', label: 'Applied'},
+    { href: '/profile', label: 'Saved'},
 ];
 
 const secondaryLinks = [
