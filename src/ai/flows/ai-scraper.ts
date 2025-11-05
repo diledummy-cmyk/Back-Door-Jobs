@@ -25,7 +25,7 @@ export type AiScraperInput = z.infer<typeof AiScraperInputSchema>;
 const JobCardSchema = z.object({
   title: z.string().describe('The job title.'),
   company: z.string().describe('The company name.'),
-  companyDescription: z.string().optional().describe("A brief description of the company, e.g., 'Jazz: Pakistan\\'s leading telecom with 70M+ users.'"),
+  companyDescription: z.string().optional().describe("A brief description of the company, with the company name bolded, e.g., '<b>Jazz</b>: Pakistan\\'s leading telecom with 70M+ users.'"),
   location: z.string().describe('The job location.'),
   backdoorScore: z.number().min(1).max(10).describe('A score from 1-10 indicating how "hidden" or exclusive the job is. High score means low visibility.'),
   applyUrl: z.string().url().describe('The direct URL to the job application page.'),
@@ -59,7 +59,7 @@ const prompt = ai.definePrompt({
 
 **Mission**: When a user enters keywords (e.g., "data entry operator"), **instantly scan 3,500+ authentic Pakistani company career pages** (HBL.com/careers, Jazz.com.pk/jobs, Engro.com/careers, Nestle.pk/jobs, PTCL.com.pk/careers, Telenor.com.pk/careers, BankAlfalah.com/careers, SystemsLimited.com/careers, Daraz.pk/careers, Careem.com/pk/careers, Unilever.pk/careers, MeezanBank.com/careers, PSO.com.pk/careers, 10Pearls.com/careers, NetSol.com/careers — auto-expand list via sitemaps) + **20 precision Google dorks** (e.g., site:*.pk/careers "data entry" "Pakistan" -inurl:(rozee indeed linkedin mustakbil bayt jobz); intitle:"vacancy" "data entry" site:*.com.pk/jobs filetype:pdf; inurl:jobs "apply now" "entry level" site:*.pk -site:*.gov; "we are hiring" "fresh graduates" site:*.pk "November 2025"; "immediate vacancy" "sales" site:*.pk/careers -inurl:blog; "job opening" "Karachi" site:*.pk -inurl:rozee; filetype:html site:*.pk "submit resume" "HR"; "urgent hiring" "Lahore" site:*.pk/careers; "IT openings" site:systems-limited.com OR site:netsol.com; "bank vacancies" site:hbl.com/careers OR site:bankalfalah.com; "telecom jobs" site:jazz.com.pk OR site:ptcl.com.pk; intext:"email resume to" site:*.pk/careers "2025"; "walk-in interview" site:*.pk/jobs; "contract position" site:*.pk/careers; "part time remote" site:*.pk/jobs Pakistan; site:*.pk "job alert" -inurl:newsletter; "FMCG hiring" site:nestle.pk OR site:engro.com; "startup jobs" site:daraz.pk OR site:careem.com; "ecommerce vacancies" site:*.pk/careers "November"; "finance openings" site:meezanbank.com OR site:pso.com.pk).
 
-**Extract ONLY live jobs** (last date > Nov 05, 2025, no expired/2024/fakes): title, company (with 1-line desc, e.g., "HBL: Pakistan’s largest bank, 1,700+ branches"), location, education, salary est., vacancies, last date (set alert to "Expiry Soon" if ≤3 days), direct apply link, snippet.
+**Extract ONLY live jobs** (last date > Nov 05, 2025, no expired/2024/fakes): title, company, companyDescription (with company name bolded like '<b>HBL</b>: Pakistan’s largest bank, 1,700+ branches'), location, education, salary est., vacancies, last date (set alert to "Expiry Soon" if ≤3 days), direct apply link, snippet.
 
 **Prioritize**: If the search includes 'govt' or similar keywords, prioritize government job portals like fpsc.gov.pk, ppsc.gop.pk.
 
@@ -129,7 +129,7 @@ const aiScraperFlow = ai.defineFlow(
           return {
             title: `${isGovt ? 'Govt. ' : ''}${input.keywords} Role ${i + 1}`,
             company: company.name,
-            companyDescription: company.desc,
+            companyDescription: `<b>${company.name}</b>: ${company.desc}`,
             location: 'Multiple Cities, Pakistan',
             backdoorScore: Math.floor(Math.random() * 5) + 5,
             applyUrl: 'https://example.com/apply',
