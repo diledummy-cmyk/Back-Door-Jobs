@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { LoaderCircle, Search, WandSparkles, Bot } from 'lucide-react';
+import { LoaderCircle, Search, WandSparkles, Bot, CheckCircle, MailWarning, Briefcase, MapPin, AlertCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,8 +13,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { aiScraper, type AiScraperOutput } from '@/ai/flows/ai-scraper';
+import { aiScraper, type AiScraperOutput, type AiScraperInput } from '@/ai/flows/ai-scraper';
+import { autoApplyBot, type AutoApplyBotOutput } from '@/ai/flows/auto-apply-bot';
+import { userProfileData } from '@/lib/data';
+import { cn } from '@/lib/utils';
 
 const scraperFormSchema = z.object({
   keywords: z.string().min(3, { message: 'Please enter at least 3 characters.' }),
@@ -22,6 +26,87 @@ const scraperFormSchema = z.object({
 
 type ScraperFormValues = z.infer<typeof scraperFormSchema>;
 type Sector = 'govt' | 'private';
+type JobCard = AiScraperOutput['jobs'][0];
+
+function AutoApplyModal({ job, onClose, userProfile }: { job: JobCard | null, onClose: () => void, userProfile: any }) {
+  const [applicationStatus, setApplicationStatus] = useState<AutoApplyBotOutput | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
+
+  useEffect(() => {
+    if (job) {
+      setIsApplying(true);
+      setApplicationStatus(null);
+      const apply = async () => {
+        try {
+          const result = await autoApplyBot({
+            jobUrl: job.applyUrl,
+            userProfile: JSON.stringify(userProfile),
+          });
+          setApplicationStatus(result);
+        } catch (error) {
+          console.error("Auto-apply failed", error);
+          setApplicationStatus({
+            status: 'Error',
+            confirmationMessage: 'An unexpected error occurred during the application process.',
+          });
+        } finally {
+          setIsApplying(false);
+        }
+      };
+      // Simulate bot working
+      setTimeout(apply, 1500);
+    }
+  }, [job, userProfile]);
+
+  return (
+    <Dialog open={!!job} onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Bot /> AutoApplyBot Status
+          </DialogTitle>
+          {job && <DialogDescription>Applying to {job.title} at {job.company}...</DialogDescription>}
+        </DialogHeader>
+        <div className="py-4 space-y-4">
+          {isApplying && (
+            <div className="flex items-center justify-center gap-2 text-muted-foreground">
+              <LoaderCircle className="animate-spin" />
+              <span>AutoApplyBot is navigating and filling the form...</span>
+            </div>
+          )}
+          {applicationStatus?.status === 'Applied' && (
+            <Alert variant="default" className="border-green-500 text-green-700 dark:text-green-400">
+              <CheckCircle className="h-4 w-4 text-green-500" />
+              <AlertTitle>Success!</AlertTitle>
+              <AlertDescription>{applicationStatus.confirmationMessage}</AlertDescription>
+            </Alert>
+          )}
+          {applicationStatus?.status === 'Fallback' && applicationStatus.fallbackEmail && (
+            <Alert variant="destructive" className="border-amber-500 text-amber-700 dark:text-amber-400">
+              <MailWarning className="h-4 w-4 text-amber-500" />
+              <AlertTitle>Manual Action Required</AlertTitle>
+              <AlertDescription>
+                {applicationStatus.confirmationMessage}
+                <div className="mt-2 p-2 border rounded-md bg-muted text-xs">
+                  <strong>To:</strong> {applicationStatus.fallbackEmail.to}<br />
+                  <strong>Subject:</strong> {applicationStatus.fallbackEmail.subject}
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
+          {applicationStatus?.status === 'Error' && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Application Failed</AlertTitle>
+              <AlertDescription>{applicationStatus.confirmationMessage}</AlertDescription>
+            </Alert>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function ScraperPage() {
   const { toast } = useToast();
@@ -29,6 +114,7 @@ export default function ScraperPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<AiScraperOutput | null>(null);
   const [selectedSector, setSelectedSector] = useState<Sector | null>(null);
+  const [jobForAutoApply, setJobForAutoApply] = useState<JobCard | null>(null);
 
   const form = useForm<ScraperFormValues>({
     resolver: zodResolver(scraperFormSchema),
@@ -49,7 +135,8 @@ export default function ScraperPage() {
     setIsLoading(true);
     setResults(null);
     try {
-      const scraperResult = await aiScraper({ keywords: data.keywords, sector: selectedSector });
+      const scraperInput: AiScraperInput = { keywords: data.keywords, sector: selectedSector };
+      const scraperResult = await aiScraper(scraperInput);
       setResults(scraperResult);
     } catch (error) {
       console.error('Scraping failed:', error);
@@ -65,8 +152,13 @@ export default function ScraperPage() {
 
   useEffect(() => {
     const query = searchParams.get('q');
+    const sector = searchParams.get('sector') as Sector;
     if (query) {
       form.setValue('keywords', query);
+      if (sector && ['govt', 'private'].includes(sector)) {
+        setSelectedSector(sector);
+        onSubmit({ keywords: query });
+      }
     }
   }, [searchParams, form]);
   
@@ -96,14 +188,20 @@ export default function ScraperPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <button
             onClick={() => handleSectorSelect('govt')}
-            className="group relative w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-red-600 to-red-800 hover:shadow-2xl hover:-translate-y-1.5 focus:outline-none focus:ring-4 focus:ring-accent"
+            className={cn(
+                "group w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-red-600 to-red-800 hover:shadow-2xl hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-accent",
+                selectedSector === 'govt' && 'ring-4 ring-accent -translate-y-1 shadow-2xl'
+            )}
           >
             <h3 className="text-xl font-bold">GOVT JOBS</h3>
             <p className="text-sm opacity-80 mt-1">FPSC • PPSC • NTS • PSUs • .gov.pk</p>
           </button>
           <button
             onClick={() => handleSectorSelect('private')}
-            className="group relative w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-blue-700 to-blue-900 hover:shadow-2xl hover:-translate-y-1.5 focus:outline-none focus:ring-4 focus:ring-accent"
+            className={cn(
+                "group w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-blue-700 to-blue-900 hover:shadow-2xl hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-accent",
+                selectedSector === 'private' && 'ring-4 ring-accent -translate-y-1 shadow-2xl'
+            )}
           >
             <h3 className="text-xl font-bold">PRIVATE JOBS</h3>
             <p className="text-sm opacity-80 mt-1">Banks • IT • Telecom • FMCG • .pk Firms</p>
@@ -164,14 +262,17 @@ export default function ScraperPage() {
             
             {results.jobs.length > 0 ? (
                 results.jobs.map((job, index) => (
-                <Card key={index} className="transition-all duration-300 hover:border-accent hover:shadow-xl animate-fade-in" style={{animationDelay: `${index * 100}ms`}}>
+                <Card key={index} className="transition-all duration-300 hover:border-accent hover:shadow-xl animate-fade-in" style={{animationDelay: `${index * 100}ms`, animationFillMode: 'backwards'}}>
                     <CardHeader>
                         <div className="flex justify-between items-start gap-4">
                             <div>
                                 <CardTitle className="text-xl">{job.title}</CardTitle>
-                                <CardDescription>{job.company} - {job.location}</CardDescription>
+                                <CardDescription className="flex items-center gap-4">
+                                  <span className="flex items-center gap-2"><Briefcase/> {job.company}</span>
+                                  <span className="flex items-center gap-2"><MapPin/> {job.location}</span>
+                                </CardDescription>
                             </div>
-                            <Badge variant={job.backdoorScore > 7 ? 'destructive' : 'secondary'} className="text-sm py-1 px-3">
+                            <Badge variant={job.backdoorScore > 7 ? 'destructive' : 'secondary'} className="text-sm py-1 px-3 shrink-0">
                                 Backdoor Score: {job.backdoorScore}/10
                             </Badge>
                         </div>
@@ -185,9 +286,11 @@ export default function ScraperPage() {
                     </CardContent>
                     <CardFooter className="flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
                         <Button asChild className="w-full sm:w-auto">
-                            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
+                            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Manually</a>
                         </Button>
-                        <Button variant="outline" className="w-full sm:w-auto">Auto-Apply with AI</Button>
+                        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setJobForAutoApply(job)}>
+                          <Bot className="mr-2"/> Auto-Apply with AI
+                        </Button>
                     </CardFooter>
                 </Card>
                 ))
@@ -210,6 +313,7 @@ export default function ScraperPage() {
          </div>
       )}
 
+      <AutoApplyModal job={jobForAutoApply} onClose={() => setJobForAutoApply(null)} userProfile={userProfileData} />
     </div>
   );
 }

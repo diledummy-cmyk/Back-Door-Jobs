@@ -46,7 +46,7 @@ export default function Home() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {currentJobs.map((job, index) => (
-          <Card key={job.id} className="flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl border border-transparent hover:border-accent animate-fade-in" style={{animationDelay: `${index * 50}ms`}}>
+          <Card key={job.id} className="flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl border border-transparent hover:border-accent animate-fade-in" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'backwards'}}>
             <CardHeader className="flex flex-row items-start gap-4">
               {job.logoComponent}
               <div className="flex-1">
