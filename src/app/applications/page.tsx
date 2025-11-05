@@ -1,4 +1,4 @@
-import { applicationsData } from '@/lib/data';
+import { applicationsData } from '@/lib/data.tsx';
 import {
   Table,
   TableBody,

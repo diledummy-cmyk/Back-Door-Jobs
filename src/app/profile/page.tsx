@@ -1,5 +1,5 @@
 import { ProfileForm } from '@/components/profile/profile-form';
-import { userProfileData } from '@/lib/data';
+import { userProfileData } from '@/lib/data.tsx';
 
 export default function ProfilePage() {
   return (

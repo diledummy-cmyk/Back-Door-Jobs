@@ -1,7 +1,7 @@
 'use server';
 
 import { jobMatching } from '@/ai/flows/job-matching';
-import { jobsData, userProfileData } from '@/lib/data';
+import { jobsData, userProfileData } from '@/lib/data.tsx';
 import type { JobMatch, Job } from '@/lib/types';
 
 // In a real app, you would fetch jobs from a database.

@@ -1,4 +1,4 @@
-import { jobsData } from '@/lib/data';
+import { jobsData } from '@/lib/data.tsx';
 import {
   Card,
   CardContent,
