@@ -16,7 +16,8 @@ type JobCard = AiScraperOutput['jobs'][0];
 
 const getDaysUntilExpiry = (lastDate: string): number => {
     try {
-        return Math.floor((parseISO(lastDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+        const date = parseISO(lastDate);
+        return Math.max(0, Math.floor((date.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)));
     } catch {
         return Infinity;
     }
@@ -49,7 +50,7 @@ export default function JobDiscoveryPage() {
   }, []);
 
   return (
-    <>
+    <div className="container mx-auto">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-3xl font-bold tracking-tight">Job Discover</h1>
         {results?.totalJobs && (
@@ -158,8 +159,19 @@ export default function JobDiscoveryPage() {
                     </Button>
                 </div>
             )}
+             {results.jobs.length === 0 && !isLoading && (
+                <Card className="text-center py-12 col-span-full">
+                    <CardContent>
+                        <h3 className="text-xl font-semibold">No Jobs Found</h3>
+                        <p className="text-muted-foreground mt-2">
+                           Our scrapers are on the hunt! Check back soon.
+                        </p>
+                    </CardContent>
+                </Card>
+            )}
         </div>
       )}
-    </>
+    </div>
   );
 }
+
