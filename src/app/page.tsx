@@ -69,7 +69,7 @@ export default function JobDiscoveryPage() {
     const fetchJobs = async () => {
       setIsLoading(true);
       try {
-        const scraperResult = await aiScraper({ keywords: "job", sector: "private" });
+        const scraperResult = await aiScraper({ keywords: "job", sector: "all" });
         setResults(scraperResult);
       } catch (error) {
         console.error('Scraping failed:', error);
@@ -114,7 +114,10 @@ export default function JobDiscoveryPage() {
                 return parseSalary(b.estimatedSalary) - parseSalary(a.estimatedSalary);
             case 'date':
             default:
-                return parseISO(b.lastDate || '1970-01-01').getTime() - parseISO(a.lastDate || '1970-01-01').getTime();
+                 if (a.lastDate && b.lastDate) {
+                    return new Date(a.lastDate).getTime() - new Date(b.lastDate).getTime();
+                }
+                return 0;
         }
     });
 
@@ -145,34 +148,6 @@ export default function JobDiscoveryPage() {
             </Button>
         </div>
 
-        <div className="flex flex-wrap justify-center items-center gap-4 md:gap-6 mb-6">
-            <RadioGroup value={sectorFilter} onValueChange={setSectorFilter} className="flex items-center gap-4">
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="all" id="r-all" />
-                    <Label htmlFor="r-all">All</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="govt" id="r-govt" />
-                    <Label htmlFor="r-govt">Government</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="private" id="r-private" />
-                    <Label htmlFor="r-private">Private</Label>
-                </div>
-            </RadioGroup>
-            <Select value={sortOption} onValueChange={setSortOption}>
-                <SelectTrigger className="w-full md:w-[240px]">
-                    <SelectValue placeholder="Sort by..." />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="date">Sort by Newest</SelectItem>
-                    <SelectItem value="salary-asc">Salary: Low to High</SelectItem>
-                    <SelectItem value="salary-desc">Salary: High to Low</SelectItem>
-                </SelectContent>
-            </Select>
-        </div>
-
-
       <p className="text-muted-foreground mb-6 text-center">
         A live, curated feed of jobs from reputable Pakistani companies. For powerful filtering, use our <Link href="/advanced-search" className="text-primary underline">Advanced Search</Link>.
       </p>
@@ -193,7 +168,8 @@ export default function JobDiscoveryPage() {
                                         <div className="flex-1">
                                             <CardTitle className="text-xl">{job.title}</CardTitle>
                                             <CardDescription className="flex items-center gap-2 mt-1">
-                                              <Briefcase className="h-4 w-4"/> {job.company}
+                                              <Briefcase className="h-4 w-4"/>
+                                               <span dangerouslySetInnerHTML={{ __html: job.companyDescription || job.company }} />
                                             </CardDescription>
                                         </div>
                                          <Button variant={isSaved ? "default" : "outline"} size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>

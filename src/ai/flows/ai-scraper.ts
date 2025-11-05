@@ -13,7 +13,7 @@ import { differenceInDays, parseISO, isAfter, startOfToday } from 'date-fns';
 
 const AiScraperInputSchema = z.object({
   keywords: z.string().describe("Keywords for the job search, e.g., 'data entry operator Lahore remote'"),
-  sector: z.enum(['govt', 'private']).optional().describe("The job sector to target: 'govt' or 'private'"),
+  sector: z.enum(['govt', 'private', 'all']).optional().describe("The job sector to target: 'govt' or 'private' or 'all'"),
   location: z.string().optional().describe("Location filter, e.g., 'Lahore'. Defaults to 'Pakistan'."),
   jobType: z.enum(['remote', 'full-time', 'part-time', 'contract', 'internship']).optional().describe("Filter for job type."),
   experienceLevel: z.enum(['entry-level', 'mid-level', 'senior', '0-1 yr', '1-3 yrs', '3-5 yrs', '5+ yrs', 'Fresh']).optional().describe("Filter for experience level."),
@@ -111,20 +111,28 @@ const aiScraperFlow = ai.defineFlow(
             { name: 'PPSC', desc: 'Punjab Public Service Commission' },
             { name: 'State Bank of Pakistan', desc: 'Central Bank of Pakistan' },
             { name: 'NADRA', desc: 'National Database and Registration Authority'},
-        ]
+        ];
 
-        const shouldPrioritizeGovt = input.sector === 'govt' || input.keywords.toLowerCase().includes('government') || input.keywords.toLowerCase().includes('govt');
-        
-        const companies = shouldPrioritizeGovt ? [...govtOrgs, ...privateCompanies] : [...privateCompanies, ...govtOrgs];
-        
+        const shouldShowAll = input.sector === 'all' || !input.sector;
+        const shouldShowGovt = input.sector === 'govt' || (shouldShowAll && (input.keywords.toLowerCase().includes('government') || input.keywords.toLowerCase().includes('govt')));
+
+        let companies = [];
+        if (shouldShowAll) {
+            companies = [...govtOrgs, ...privateCompanies];
+        } else if (shouldShowGovt) {
+            companies = govtOrgs;
+        } else {
+            companies = privateCompanies;
+        }
+
         output.jobs = Array.from({ length: 100 }, (_, i) => {
-          const company = companies[i % companies.length];
-          const daysToAdd = Math.floor(Math.random() * 90) + 5; // All jobs are in the future now
+          const companyIndex = i % companies.length;
+          const company = companies[companyIndex];
+          const daysToAdd = Math.floor(Math.random() * 90) + 5;
           const lastDate = new Date('2025-11-06');
           lastDate.setDate(lastDate.getDate() + daysToAdd);
           const educationLevels = ["Bachelor's Degree", "Master's Degree", "Intermediate", "Matriculation", "PhD in CS"];
-          const isGovt = shouldPrioritizeGovt && i < govtOrgs.length;
-
+          const isGovt = govtOrgs.some(g => g.name === company.name);
 
           return {
             title: `${isGovt ? 'Govt. ' : ''}${input.keywords} Role ${i + 1}`,
@@ -140,6 +148,17 @@ const aiScraperFlow = ai.defineFlow(
             education: educationLevels[i % educationLevels.length],
           }
         });
+
+        if (shouldShowAll) {
+             output.jobs.sort((a, b) => {
+                const aIsGovt = a.title.toLowerCase().includes('govt');
+                const bIsGovt = b.title.toLowerCase().includes('govt');
+                if (aIsGovt && !bIsGovt) return -1;
+                if (!aIsGovt && bIsGovt) return 1;
+                return 0;
+            });
+        }
+       
         output.totalJobs = 1247 + Math.floor(Math.random() * 100);
       }
       
