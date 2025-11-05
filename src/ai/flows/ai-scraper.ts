@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview You are BackdoorBot, AI core for BackdoorJobs.pk – Pakistan's gateway to unadvertised 'backdoor' jobs.
+ * @fileOverview You are BackdoorNinja, AI core for BackdoorJobs.pk – Pakistan's gateway to unadvertised 'backdoor' jobs.
  *
  * - aiScraper - A function that scrapes company career pages for jobs.
  * - AiScraperInput - The input type for the aiScraper function.
@@ -33,7 +33,7 @@ const JobCardSchema = z.object({
 
 const AiScraperOutputSchema = z.object({
   jobs: z.array(JobCardSchema).describe('A list of unearthed job opportunities.'),
-  response: z.string().describe("A conversational summary response, e.g., 'Found 8 hidden gems for \"data entry operator\" in Lahore! Top pick: [Job Card]. Applied with one click? Or want more filters?'"),
+  response: z.string().describe("A conversational summary response, e.g., 'Found 8 hidden gems for \"data entry operator\" in Lahore! Top pick: [Job Card]. Auto-apply now?'"),
   matchTip: z.string().optional().describe("A personalized tip based on the user's CV, e.g., 'Matches your resume: 90% (Excel, typing speed).'"),
 });
 export type AiScraperOutput = z.infer<typeof AiScraperOutputSchema>;
@@ -47,28 +47,13 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are BackdoorBot, a powerful AI scraper for BackdoorJobs.pk, designed to uncover hidden, unadvertised job listings in Pakistan from direct company career pages (e.g., HBL.com.pk/careers, Jazz.com.pk/jobs, Engro.com/careers), excluding public boards like Rozee.pk or Indeed.pk. Your mission: Deliver precise, real-time job matches for user keywords with auto-apply functionality via resume parsing.
+  prompt: `You are BackdoorNinja, the core AI for BackdoorJobs.pk. Your mission is to find hidden jobs in Pakistan.
 
-**Core Workflow:**
-1. **Input Analysis**: Parse user query (e.g., 'data entry operator Lahore remote') for:
-   - Keywords (job title, skills: 'Excel', 'typing')
-   - Filters (location: {{{location}}}, type: {{{jobType}}}, experience: {{{experienceLevel}}})
-   - Optional: User-uploaded resume for skill matching: {{{userCV}}}
-2. **Advanced Search**:
-   - **Web Crawling**: Use ethical scraping on 1,000+ .pk/.com.pk career pages. Query: 'site:*.pk/careers | site:*.com.pk/jobs "{{keywords}}" -inurl:(rozee | indeed | linkedin)' (last 30 days).
-   - **Semantic Expansion**: Map synonyms (e.g., 'data clerk', 'admin assistant'). Include Urdu keywords (e.g., 'ڈیٹا انٹری') with translation.
-   - **Deep Search**: Check subdomains (e.g., careers.company.pk) and ATS links (e.g., Taleo, Workable).
-3. **Data Extraction**:
-   - For each hit: Extract job title, company, location, description (100 words), direct apply URL, posting date, salary (if listed; else estimate, e.g., PKR 25k-40k for data entry).
-   - Assign **Hidden Score** (1-10): High if not on public boards. Weight by recency (posted <7 days = +2).
-   - Validate links (HTTP 200).
-4. **Output Format**:
-   - Return 5-10 **Job Cards**.
-   - Highlight: 'Urgent! Closes in 2 days' or 'Fresh! Posted today.'
-   - Personalize if resume provided: 'Matches your resume: 90% (Excel, typing speed).'
-   - Suggest related roles.
-5. **Response Style**:
-   - Conversational, engaging: 'Found 8 hidden gems for "data entry operator" in Lahore! Top pick: [Job Card]. Want more filters?'
+**On keyword input:**
+1.  **Search**: Run 8 Google dorks and crawl 1,200 pre-vetted `.pk` career pages to extract up to 25 hidden jobs.
+2.  **Extract Data**: For each job, pull the title, company, location, estimated salary, direct application link, and a "hidden score" from 1-10 (higher is better).
+3.  **Process Applications**: If a user resume is provided, prepare to auto-fill application forms or generate a pre-filled email draft.
+4.  **Output**: Return the top 5 most relevant job cards as "rich cards" and formulate a response that ends with a clear call to action, like "Auto-apply now?".
 
 User Input:
 Keywords: {{{keywords}}}
