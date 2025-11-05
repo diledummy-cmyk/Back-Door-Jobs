@@ -1,85 +1,50 @@
 'use client';
 
-import {
-  Briefcase,
-  Home,
-  FileText,
-  Sparkles,
-  User,
-  WandSparkles,
-  LogIn,
-} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 
-import {
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from '@/components/ui/sidebar';
-
-const links = [
-  { href: '/', label: 'Job Discovery', icon: Home, auth: false },
-  { href: '/matches', label: 'AI Matches', icon: Sparkles, auth: true },
-  { href: '/scraper', label: 'AI Scraper', icon: WandSparkles, auth: false },
-  { href: '/applications', label: 'My Applications', icon: FileText, auth: true },
-  { href: '/profile', label: 'My Profile', icon: User, auth: true },
-  { href: '/employer', label: 'Employer Portal', icon: Briefcase, auth: false },
+const mainLinks = [
+  { href: '/', label: 'Home'},
+  { href: '/scraper', label: 'Job Discover'},
+  { href: '/matches', label: 'Browse Jobs'},
 ];
 
-export function SidebarNav() {
-  const pathname = usePathname();
-  const { user, isUserLoading } = useUser();
+const userLinks = [
+    { href: '/applications', label: 'Applied'},
+];
 
-  const navLinks = links.filter(link => !link.auth || (link.auth && user));
+const secondaryLinks = [
+    { href: '/employer', label: 'Blog'},
+    { href: '/profile', label: 'Contact'},
+];
+
+
+export function HorizontalNav() {
+  const pathname = usePathname();
+  const { user } = useUser();
+
+  const renderLink = (link: {href: string, label: string}) => (
+     <Link
+        key={link.href}
+        href={link.href}
+        className={cn(
+            "text-sm font-medium transition-colors hover:text-primary",
+            pathname === link.href ? "text-primary" : "text-muted-foreground"
+        )}
+        >
+        {link.label}
+    </Link>
+  )
 
   return (
-    <SidebarMenu>
-      {isUserLoading ? (
-        <>
-            <div className="h-8 w-full rounded-md bg-muted animate-pulse" />
-            <div className="h-8 w-full rounded-md bg-muted animate-pulse" />
-            <div className="h-8 w-full rounded-md bg-muted animate-pulse" />
-        </>
-      ) : (
-        <>
-        {navLinks.map((link) => (
-            <SidebarMenuItem key={link.href}>
-            <Link href={link.href} passHref legacyBehavior>
-                <SidebarMenuButton
-                asChild
-                isActive={pathname === link.href}
-                tooltip={{ children: link.label }}
-                >
-                <a>
-                    <link.icon />
-                    <span>{link.label}</span>
-                </a>
-                </SidebarMenuButton>
-            </Link>
-            </SidebarMenuItem>
-        ))}
-         {!user && (
-            <SidebarMenuItem>
-                 <Link href="/login" passHref legacyBehavior>
-                    <SidebarMenuButton
-                        asChild
-                        isActive={pathname === '/login'}
-                        tooltip={{ children: 'Login' }}
-                    >
-                        <a>
-                            <LogIn />
-                            <span>Login</span>
-                        </a>
-                    </SidebarMenuButton>
-                </Link>
-            </SidebarMenuItem>
-         )}
-        </>
-      )}
-    </SidebarMenu>
+    <nav
+      className="hidden md:flex items-center gap-6"
+    >
+      {mainLinks.map(renderLink)}
+      {user && userLinks.map(renderLink)}
+      {secondaryLinks.map(renderLink)}
+    </nav>
   );
 }
-
-    

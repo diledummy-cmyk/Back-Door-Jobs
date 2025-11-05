@@ -7,7 +7,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'BackdoorJobs - Find Hidden Jobs in Pakistan',
+  title: 'BackdoorJobs.pk - Find Hidden Jobs in Pakistan',
   description: 'Your platform to discover unadvertised job openings in Pakistan.',
 };
 

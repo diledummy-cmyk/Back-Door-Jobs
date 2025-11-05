@@ -1,93 +1,234 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { Badge } from '@/components/ui/badge';
+import { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { LoaderCircle, Search, WandSparkles, Bot, CheckCircle, MailWarning, Briefcase, MapPin, AlertCircle, Building, Users, CalendarDays, BadgePercent } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Building, Search, Users } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
+import { aiScraper, type AiScraperOutput } from '@/ai/flows/ai-scraper';
+import { autoApplyBot, type AutoApplyBotOutput } from '@/ai/flows/auto-apply-bot';
+import { userProfileData } from '@/lib/data';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
-export default function Home() {
-  const router = useRouter();
+type JobCard = AiScraperOutput['jobs'][0];
 
-  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const searchQuery = formData.get('search') as string;
-    if (searchQuery.trim()) {
-      router.push(`/scraper?q=${encodeURIComponent(searchQuery.trim())}`);
-    } else {
-      router.push('/scraper');
+function AutoApplyModal({ job, onClose, userProfile }: { job: JobCard | null, onClose: () => void, userProfile: any }) {
+  const [applicationStatus, setApplicationStatus] = useState<AutoApplyBotOutput | null>(null);
+  const [isApplying, setIsApplying] = useState(false);
+
+  useEffect(() => {
+    if (job) {
+      setIsApplying(true);
+      setApplicationStatus(null);
+      const apply = async () => {
+        try {
+          const result = await autoApplyBot({
+            jobUrl: job.applyUrl,
+            userProfile: JSON.stringify(userProfile),
+          });
+          setApplicationStatus(result);
+        } catch (error) {
+          console.error("Auto-apply failed", error);
+          setApplicationStatus({
+            status: 'Error',
+            confirmationMessage: 'An unexpected error occurred during the application process.',
+          });
+        } finally {
+          setIsApplying(false);
+        }
+      };
+      setTimeout(apply, 1500);
     }
-  };
-
-  const handleSectorSelect = (sector: 'govt' | 'private') => {
-    const searchQuery = (document.querySelector('input[name="search"]') as HTMLInputElement)?.value;
-    const query = new URLSearchParams();
-    if (searchQuery.trim()) {
-      query.set('q', searchQuery.trim());
-    }
-    query.set('sector', sector);
-    router.push(`/scraper?${query.toString()}`);
-  }
+  }, [job, userProfile]);
 
   return (
-    <div className="container flex flex-col items-center justify-center gap-8 py-12 text-center animate-fade-in">
-      
-      <div className="flex items-center gap-2">
-        <Badge variant="secondary">LIVE JOBS NOW</Badge>
-      </div>
-
-      <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter">
-        Unlock Hidden Jobs for You
-      </h1>
-      <p className="max-w-2xl text-lg text-muted-foreground">
-        Welcome to the Backdoor Jobs Portal. Your gateway to unadvertised career opportunities in Pakistan.
-      </p>
-
-      <form
-        className="w-full max-w-2xl"
-        onSubmit={handleSearch}
-      >
-        <div className="relative flex w-full items-center">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input
-            type="search"
-            name="search"
-            placeholder="Search by job title, keywords, or company..."
-            className="pl-12 h-14 text-base shadow-lg w-full rounded-full"
-          />
-          <Button type="submit" size="lg" className="absolute right-2 h-11 rounded-full px-6">
-            Find Jobs
-          </Button>
+    <Dialog open={!!job} onOpenChange={(isOpen) => !isOpen && onClose()}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Bot /> AutoApply Status
+          </DialogTitle>
+          {job && <DialogDescription>Applying to {job.title} at {job.company}...</DialogDescription>}
+        </DialogHeader>
+        <div className="py-4 space-y-4">
+          {isApplying && (
+            <div className="flex items-center justify-center gap-2 text-muted-foreground">
+              <LoaderCircle className="animate-spin" />
+              <span>AutoApply is navigating and filling the form...</span>
+            </div>
+          )}
+          {applicationStatus?.status === 'Applied' && (
+            <Alert variant="default" className="border-green-500 text-green-700 dark:text-green-400">
+              <CheckCircle className="h-4 w-4 text-green-500" />
+              <AlertTitle>Success!</AlertTitle>
+              <AlertDescription>{applicationStatus.confirmationMessage}</AlertDescription>
+            </Alert>
+          )}
+          {applicationStatus?.status === 'Fallback' && applicationStatus.fallbackEmail && (
+            <Alert variant="destructive" className="border-amber-500 text-amber-700 dark:text-amber-400">
+              <MailWarning className="h-4 w-4 text-amber-500" />
+              <AlertTitle>Manual Action Required</AlertTitle>
+              <AlertDescription>
+                {applicationStatus.confirmationMessage}
+                <div className="mt-2 p-2 border rounded-md bg-muted text-xs">
+                  <strong>To:</strong> {applicationStatus.fallbackEmail.to}<br />
+                  <strong>Subject:</strong> {applicationStatus.fallbackEmail.subject}
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
+          {applicationStatus?.status === 'Error' && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Application Failed</AlertTitle>
+              <AlertDescription>{applicationStatus.confirmationMessage}</AlertDescription>
+            </Alert>
+          )}
         </div>
-      </form>
-      
-       <div className="w-full max-w-4xl space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            <button
-              onClick={() => handleSectorSelect('govt')}
-              className={cn(
-                  "group relative flex flex-col items-center justify-center gap-2 rounded-xl p-8 border-2 border-transparent transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl bg-gradient-to-br from-red-500 to-red-700 text-white overflow-hidden"
-              )}
-            >
-              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></div>
-              <Building className="h-10 w-10 z-10" />
-              <h4 className="text-2xl font-bold text-center z-10">Government Jobs</h4>
-            </button>
-            <button
-              onClick={() => handleSectorSelect('private')}
-              className={cn(
-                  "group relative flex flex-col items-center justify-center gap-2 rounded-xl p-8 border-2 border-transparent transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl bg-gradient-to-br from-primary to-secondary text-primary-foreground overflow-hidden"
-              )}
-            >
-              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors"></div>
-              <Users className="h-10 w-10 z-10" />
-              <h4 className="text-2xl font-bold text-center z-10">Private Sector Jobs</h4>
-            </button>
-          </div>
-       </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-    </div>
+
+export default function JobDiscoveryPage() {
+  const [results, setResults] = useState<AiScraperOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [jobForAutoApply, setJobForAutoApply] = useState<JobCard | null>(null);
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      setIsLoading(true);
+      try {
+        const scraperResult = await aiScraper({ keywords: "developer", sector: "private" });
+        setResults(scraperResult);
+      } catch (error) {
+        console.error('Scraping failed:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchJobs();
+  }, []);
+
+  return (
+    <>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-2xl font-bold">Live Jobs</h2>
+        {results?.totalJobs && <Badge variant="secondary" className="text-base">TOTAL: {results.totalJobs}+ Hidden Jobs</Badge>}
+      </div>
+      
+      {isLoading && (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {Array.from({length: 9}).map((_, index) => (
+                 <Card key={index} className="flex flex-col">
+                    <CardHeader>
+                        <div className="flex justify-between items-start gap-4">
+                             <div className="flex-1 space-y-2">
+                                <div className="h-6 w-3/4 bg-muted rounded animate-pulse"></div>
+                                <div className="h-4 w-1/2 bg-muted rounded animate-pulse"></div>
+                            </div>
+                            <div className="h-8 w-16 bg-muted rounded-full animate-pulse"></div>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="flex-grow space-y-3">
+                         <div className="space-y-2">
+                            <div className="h-4 w-full bg-muted rounded animate-pulse"></div>
+                            <div className="h-4 w-5/6 bg-muted rounded animate-pulse"></div>
+                         </div>
+                    </CardContent>
+                    <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">
+                        <div className="h-5 w-1/3 bg-muted rounded animate-pulse mb-2"></div>
+                        <div className="w-full grid grid-cols-2 gap-2">
+                            <div className="h-10 w-full bg-muted rounded-lg animate-pulse"></div>
+                            <div className="h-10 w-full bg-muted rounded-lg animate-pulse"></div>
+                        </div>
+                    </CardFooter>
+                 </Card>
+            ))}
+        </div>
+      )}
+
+      {!isLoading && results && (
+        <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {results.jobs.map((job, index) => (
+            <Card key={index} className="flex flex-col transition-all duration-300 hover:border-primary hover:shadow-2xl hover:-translate-y-1.5 animate-fade-in" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'backwards'}}>
+                <CardHeader>
+                    <div className="flex justify-between items-start gap-4">
+                        <div className="flex-1">
+                            <CardTitle className="text-xl">{job.title}</CardTitle>
+                            <CardDescription className="flex items-center gap-2 mt-1">
+                              <Briefcase className="h-4 w-4"/> {job.company}
+                            </CardDescription>
+                        </div>
+                        <Badge variant={job.backdoorScore > 7 ? 'destructive' : 'secondary'} className="text-sm py-1 px-3 shrink-0">
+                            <BadgePercent className="h-3 w-3 mr-1" /> {job.backdoorScore}/10
+                        </Badge>
+                    </div>
+                </CardHeader>
+                <CardContent className="flex-grow space-y-3">
+                    <p className="text-sm text-muted-foreground line-clamp-3">{job.snippet}</p>
+                    <div className="space-y-2 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
+                        {job.vacancies && <div className="flex items-center gap-2"><Users className="h-4 w-4"/> <strong>Total Number of Posts:</strong> {job.vacancies}</div>}
+                        {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
+                    </div>
+                </CardContent>
+                <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">
+                     <div className="flex flex-wrap gap-2 w-full">
+                        {job.alert === 'Expiry Soon' ? (
+                            <Badge variant="destructive" className="font-bold">{job.alert}</Badge>
+                        ) : job.alert ? (
+                           <Badge variant="outline" className="border-amber-500 text-amber-600">{job.alert}</Badge>
+                        ) : null}
+                        {job.lastDate && (
+                            <div className={cn("flex items-center gap-2 text-sm", job.alert === 'Expiry Soon' && 'text-destructive font-bold')}>
+                                <CalendarDays className="h-4 w-4" />
+                                <span>Apply by {format(parseISO(job.lastDate), 'PPP')}</span>
+                            </div>
+                        )}
+                    </div>
+                    <Separator className="my-2" />
+                    <div className="w-full grid grid-cols-2 gap-2">
+                         <Button variant="outline" className="w-full" onClick={() => setJobForAutoApply(job)}>
+                          <Bot className="mr-2"/> Auto-Apply
+                        </Button>
+                        <Button asChild className="w-full">
+                            <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
+                        </Button>
+                    </div>
+                </CardFooter>
+            </Card>
+            ))}
+            </div>
+            {results.jobs.length > 0 && (
+                <div className="flex justify-center mt-6">
+                    <Button variant="outline" size="lg" disabled={isLoading}>
+                         {isLoading ? (
+                            <>
+                                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                                Unlocking more...
+                            </>
+                        ) : (
+                           "LOAD MORE"
+                        )}
+                    </Button>
+                </div>
+            )}
+        </div>
+      )}
+      <AutoApplyModal job={jobForAutoApply} onClose={() => setJobForAutoApply(null)} userProfile={userProfileData} />
+    </>
   );
 }
