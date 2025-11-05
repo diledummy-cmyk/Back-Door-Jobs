@@ -5,9 +5,9 @@ import { JobFilterSidebar } from '../jobs/job-filter-sidebar';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen w-full">
+    <div className="min-h-screen w-full flex flex-col">
         <Header />
-        <div className="flex">
+        <div className="flex flex-1">
             <JobFilterSidebar />
             <main className="flex-1 p-4 md:p-6 lg:p-8">
                 <div className="container mx-auto">
@@ -15,7 +15,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </div>
             </main>
         </div>
-        {/* <Footer /> */}
+        <Footer />
     </div>
   );
 }
