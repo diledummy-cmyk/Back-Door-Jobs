@@ -7,17 +7,17 @@ import { useUser } from '@/firebase';
 
 const mainLinks = [
   { href: '/', label: 'Home'},
+  { href: '/', label: 'Job Discover'},
   { href: '/advanced-search', label: 'Advanced Search'},
 ];
 
 const userLinks = [
-    { href: '/applications', label: 'Applied'},
     { href: '/profile', label: 'Saved'},
+    { href: '/applications', label: 'Applied'},
 ];
 
 const secondaryLinks = [
-    { href: '/employer', label: 'Blog'},
-    { href: '/profile', label: 'Contact'},
+    { href: '#', label: 'Contact'},
 ];
 
 
@@ -27,7 +27,7 @@ export function HorizontalNav() {
 
   const renderLink = (link: {href: string, label: string}) => (
      <Link
-        key={link.href}
+        key={link.href + link.label}
         href={link.href}
         className={cn(
             "text-sm font-medium transition-colors hover:text-primary",
