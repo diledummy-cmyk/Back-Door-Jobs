@@ -22,6 +22,7 @@ export function Footer() {
             <ul className="space-y-1">
               <li><Link href="/" className="text-sm text-muted-foreground hover:text-foreground">Job Discovery</Link></li>
               <li><Link href="/matches" className="text-sm text-muted-foreground hover:text-foreground">AI Matches</Link></li>
+              <li><Link href="/saved" className="text-sm text-muted-foreground hover:text-foreground">Saved Jobs</Link></li>
               <li><Link href="/profile" className="text-sm text-muted-foreground hover:text-foreground">My Profile</Link></li>
             </ul>
           </div>

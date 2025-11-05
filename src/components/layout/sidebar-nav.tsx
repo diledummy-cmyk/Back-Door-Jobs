@@ -11,7 +11,7 @@ const mainLinks = [
 ];
 
 const userLinks = [
-    { href: '/profile', label: 'Saved'},
+    { href: '/saved', label: 'Saved'},
     { href: '/applications', label: 'Applied'},
 ];
 
