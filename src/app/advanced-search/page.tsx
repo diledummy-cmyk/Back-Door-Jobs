@@ -19,6 +19,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CheckCircle, MailWarning, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
+import { LoadingOverlay } from '@/components/loading-overlay';
 
 
 type JobCard = AiScraperOutput['jobs'][0];
@@ -165,6 +166,7 @@ export default function AdvancedSearchPage() {
 
   return (
     <div className="flex flex-1">
+        {isLoading && <LoadingOverlay />}
         <JobFilterSidebar onSearch={handleSearch} />
         <main className="flex-1 p-4 md:p-6 lg:p-8">
             <div className="container mx-auto">
@@ -180,37 +182,6 @@ export default function AdvancedSearchPage() {
                  <p className="text-muted-foreground mb-6">
                     Use the sidebar to apply powerful filters and discover curated jobs matching your exact criteria.
                 </p>
-
-                {isLoading && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                        {Array.from({length: JOBS_PER_PAGE}).map((_, index) => (
-                             <Card key={index} className="flex flex-col">
-                                <CardHeader>
-                                    <div className="flex justify-between items-start gap-4">
-                                         <div className="flex-1 space-y-2">
-                                            <div className="h-6 w-3/4 bg-muted rounded animate-pulse"></div>
-                                            <div className="h-4 w-1/2 bg-muted rounded animate-pulse"></div>
-                                        </div>
-                                        <div className="h-10 w-10 bg-muted rounded-lg animate-pulse"></div>
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="flex-grow space-y-3">
-                                     <div className="space-y-2">
-                                        <div className="h-4 w-full bg-muted rounded animate-pulse"></div>
-                                        <div className="h-4 w-5/6 bg-muted rounded animate-pulse"></div>
-                                     </div>
-                                </CardContent>
-                                <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">
-                                    <div className="h-5 w-1/3 bg-muted rounded animate-pulse mb-2"></div>
-                                    <div className="w-full grid grid-cols-2 gap-2">
-                                        <div className="h-10 w-full bg-muted rounded-lg animate-pulse"></div>
-                                        <div className="h-10 w-full bg-muted rounded-lg animate-pulse"></div>
-                                    </div>
-                                </CardFooter>
-                             </Card>
-                        ))}
-                    </div>
-                )}
 
                 {!isLoading && results && (
                     <div className="space-y-6">
