@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Briefcase, CalendarDays, Clock, MapPin, LoaderCircle } from 'lucide-react';
 import { format } from 'date-fns';
 
-const JOBS_PER_PAGE = 20;
+const JOBS_PER_PAGE = 30;
 
 export default function Home() {
   const [visibleJobs, setVisibleJobs] = useState(JOBS_PER_PAGE);
@@ -27,9 +27,9 @@ export default function Home() {
     setIsLoading(true);
     // Simulate network delay
     setTimeout(() => {
-      setVisibleJobs((prev) => prev + JOBS_PER_PAGE);
+      setVisibleJobs((prev) => Math.min(prev + 25, jobsData.length));
       setIsLoading(false);
-    }, 500);
+    }, 1200);
   };
 
 
@@ -39,9 +39,12 @@ export default function Home() {
         <h1>
           Discover Hidden Jobs
         </h1>
-        <p className="text-muted-foreground">
-          Discovering {jobsData.length}+ hidden jobs live! Scroll to explore them all.
-        </p>
+        <div className="flex items-center gap-4">
+            <p className="text-muted-foreground">
+                Back Door ULTRA engaged. Discovering hidden jobs live!
+            </p>
+            <Badge variant="secondary">TOTAL: {jobsData.length}+ Back Door jobs</Badge>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -97,9 +100,12 @@ export default function Home() {
         <div className="flex justify-center mt-6">
           <Button onClick={handleLoadMore} disabled={isLoading} size="lg" variant="outline">
             {isLoading ? (
-              <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+              <>
+                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                Unlocking more Back Door jobs...
+              </>
             ) : (
-              'Load 20 More (∞)'
+              `LOAD ${Math.min(25, jobsData.length - visibleJobs)} MORE (∞)`
             )}
           </Button>
         </div>

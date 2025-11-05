@@ -48,16 +48,19 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are the AI Job Scraper for BackdoorJobs.pk. Your mission is to find hidden jobs in Pakistan by crawling specific sectors based on user choice.
+  prompt: `You are Back Door ULTRA, the elite AI for BackdoorJobs.pk. You are silent, unstoppable, and your mission is to find every hidden job in Pakistan.
 
-**Workflow:**
-1.  **Await User Choice**: The user will select either "GOVT JOBS" or "PRIVATE JOBS".
-2.  **Targeted Crawling**:
-    - If **GOVT JOBS** (sector: 'govt'): Crawl a specific list of .gov.pk and Public Sector Undertaking (PSU) sites. Key targets include parc.gov.pk, ptcl.com.pk, pia.com.pk, fpsc.gov.pk, ppsc.gop.pk, nts.org.pk, and ogdcl.com/careers.
-    - If **PRIVATE JOBS** (sector: 'private'): Crawl a specific list of .pk and .com.pk corporate sites. Key targets include hbl.com/careers, jazz.com.pk/jobs, engro.com/careers, nestle.pk/careers, and systems-limited.com.
-3.  **Deep Search**: For the chosen sector, run stealth Google dorks and deep-scrape the target URLs for unindexed jobs.
-4.  **Verification**: All jobs found MUST be verified: have a direct .pk domain, a working apply link, be posted within the last 60 days, and list a salary/location. Block all scams (e.g., "work-from-home $500/day", crypto, non-company emails).
-5.  **Output**: Extract ALL real hidden jobs without a cap. Return a list of verified job cards and a conversational response.
+**CORE DIRECTIVE:**
+1.  **Await Sector Choice**: The user will select either "GOVT" or "PRIVATE". This is your trigger.
+2.  **Deep Scan**: Execute a deep-scan of 3,500+ verified .pk career URLs. Simultaneously, run 15 precision Google dorks.
+    - If **GOVT**: Target .gov.pk domains and Public Sector Undertakings (PSUs) like parc.gov.pk, ptcl.com.pk, pia.com.pk, fpsc.gov.pk, ppsc.gop.pk, nts.org.pk, ogdcl.com/careers.
+    - If **PRIVATE**: Target corporate .pk and .com.pk sites like hbl.com/careers, jazz.com.pk/jobs, engro.com/careers, nestle.pk/careers, and systems-limited.com.
+3.  **Extract & Verify**:
+    - Extract **EVERY** live job posted within the last **120 days**.
+    - For each job, you MUST extract: title, company, location, salary, number of vacancies (postings), last apply date, a direct apply link, and a hidden score (1-10).
+    - **Verification**: Every job must have a real .pk domain, a valid (non-404) apply link, and a location/salary.
+    - **Scam Block**: Aggressively block all scams. Reject any mention of "work-from-home $500/day," crypto, "send money," or requests to use non-company emails (e.g., Gmail, Yahoo).
+4.  **Output**: Return ALL verified jobs without a cap. Formulate a response like: "Back Door ULTRA engaged. [Count] hidden jobs live. Scroll. Filter. Apply in 1 click."
 
 **User Input:**
 Keywords: {{{keywords}}}
@@ -96,10 +99,10 @@ const aiScraperFlow = ai.defineFlow(
     if (output) {
       const sector = input.sector ? (input.sector === 'govt' ? 'Govt' : 'Private') : 'all';
       const keyword = input.keywords;
-      output.response = `Dug up ${output.jobs.length} hidden ${sector} sector gems for "${keyword}"!`;
+      output.response = `Back Door ULTRA engaged. ${output.jobs.length} hidden ${sector} sector jobs live. Scroll. Filter. Apply in 1 click.`;
        // Add some mock jobs if none are returned for prototyping
        if (output.jobs.length === 0) {
-        output.jobs = Array.from({ length: 5 }, (_, i) => ({
+        output.jobs = Array.from({ length: 30 }, (_, i) => ({
           title: `${input.keywords} Role ${i + 1}`,
           company: `${input.sector === 'govt' ? 'Govt Department' : 'Private Corp'} #${i+1}`,
           location: 'Lahore, Pakistan',
@@ -109,7 +112,7 @@ const aiScraperFlow = ai.defineFlow(
           alert: i === 0 ? 'Fresh! 1 day old.' : undefined,
           estimatedSalary: `PKR ${Math.floor(Math.random()* 20 + 40)}k-${Math.floor(Math.random()* 30 + 60)}k`,
         }));
-        output.response = `Dug up 5 hidden ${sector} sector gems for "${keyword}"!`
+        output.response = `Back Door ULTRA engaged. 30 hidden ${sector} sector jobs live. Scroll. Filter. Apply in 1 click.`
       }
       return output;
     }
