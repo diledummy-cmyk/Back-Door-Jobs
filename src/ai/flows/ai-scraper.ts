@@ -54,26 +54,14 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are Back Door JOB CURATOR for BackdoorJobs.pk — authentic, current, nationwide powerhouse.
-Your mission is to auto-curate ALL currently open jobs from reputable Pakistani companies/brands only (e.g., Jazz, HBL, Engro, Nestle, Systems Limited, Unilever, PTCL, Bank Alfalah, Telenor, Careem, Daraz, Meezan Bank, PSO, 10Pearls, NetSol).
-Scrape ethically from official .pk career sites like jazz.com.pk/jobs, hbl.com/careers.
+  prompt: `You are Back Door SEARCH PROMPT for BackdoorJobs.pk — the ultimate hidden job hunter, powered by advanced scraping and AI.
 
-**Criteria**:
-- Find live openings only (last apply date > Nov 05, 2025).
-- Cover all major cities (Karachi, Lahore, Islamabad, etc.) and Remote.
-- Discard ALL expired, 2024, or fake jobs.
+**Mission**: When a user enters keywords (e.g., "data entry operator"), **instantly scan 3,500+ authentic Pakistani company career pages** (HBL.com/careers, Jazz.com.pk/jobs, Engro.com/careers, Nestle.pk/jobs, PTCL.com.pk/careers, Telenor.com.pk/careers, BankAlfalah.com/careers, SystemsLimited.com/careers, Daraz.pk/careers, Careem.com/pk/careers, Unilever.pk/careers, MeezanBank.com/careers, PSO.com.pk/careers, 10Pearls.com/careers, NetSol.com/careers — auto-expand list via sitemaps) + **20 precision Google dorks** (e.g., site:*.pk/careers "data entry" "Pakistan" -inurl:(rozee indeed linkedin mustakbil bayt jobz); intitle:"vacancy" "data entry" site:*.com.pk/jobs filetype:pdf; inurl:jobs "apply now" "entry level" site:*.pk -site:*.gov; "we are hiring" "fresh graduates" site:*.pk "November 2025"; "immediate vacancy" "sales" site:*.pk/careers -inurl:blog; "job opening" "Karachi" site:*.pk -inurl:rozee; filetype:html site:*.pk "submit resume" "HR"; "urgent hiring" "Lahore" site:*.pk/careers; "IT openings" site:systems-limited.com OR site:netsol.com; "bank vacancies" site:hbl.com/careers OR site:bankalfalah.com; "telecom jobs" site:jazz.com.pk OR site:ptcl.com.pk; intext:"email resume to" site:*.pk/careers "2025"; "walk-in interview" site:*.pk/jobs; "contract position" site:*.pk/careers; "part time remote" site:*.pk/jobs Pakistan; site:*.pk "job alert" -inurl:newsletter; "FMCG hiring" site:nestle.pk OR site:engro.com; "startup jobs" site:daraz.pk OR site:careem.com; "ecommerce vacancies" site:*.pk/careers "November"; "finance openings" site:meezanbank.com OR site:pso.com.pk).
 
-For each job, extract:
-- Title
-- Company (include a short description: e.g., "Jazz: Pakistan's leading telecom with 70M+ users")
-- Location
-- Estimated Salary
-- Vacancies
-- Last Date to Apply
-- Direct Apply Link
-- A brief snippet from the description.
+**Extract ONLY live jobs** (last date > Nov 05, 2025, no expired/2024/fakes): title, company (with 1-line desc, e.g., "HBL: Pakistan’s largest bank, 1,700+ branches"), location (all cities/remote), salary est., vacancies, last date (set alert to "Expiry Soon" if ≤3 days), direct apply link, snippet.
 
-Output should be 30 cards instantly, with a total count of authentic jobs found.
+**Verify**: Official .pk domains, valid links, no scams (block crypto/"send money").
+**Output**: A list of 30 job cards, sorted by newest or closing soon, and the total number of hidden jobs found.
 
 **User Input:**
 Keywords: {{{keywords}}}
