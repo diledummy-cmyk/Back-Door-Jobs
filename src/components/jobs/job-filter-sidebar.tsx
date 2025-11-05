@@ -14,9 +14,29 @@ import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '../ui/separator';
+import { Checkbox } from '../ui/checkbox';
+
+const allLocations = [
+    { id: 'all', label: 'All Pakistan' },
+    { id: 'karachi', label: 'Karachi' },
+    { id: 'lahore', label: 'Lahore' },
+    { id: 'islamabad', label: 'Islamabad' },
+    { id: 'remote', label: 'Remote' },
+    { id: 'rawalpindi', label: 'Rawalpindi' },
+    { id: 'faisalabad', label: 'Faisalabad' },
+    { id: 'peshawar', label: 'Peshawar' },
+    { id: 'multan', label: 'Multan' },
+    { id: 'quetta', label: 'Quetta' },
+];
+
 
 export function JobFilterSidebar() {
     const [salary, setSalary] = useState([20000, 150000]);
+    const [locationSearch, setLocationSearch] = useState('');
+
+    const filteredLocations = allLocations.filter(location => 
+        location.label.toLowerCase().includes(locationSearch.toLowerCase())
+    );
 
   return (
     <aside className="sticky top-20 h-[calc(100vh-80px)] w-full max-w-[280px] border-r bg-card p-4 flex-col gap-6 overflow-y-auto max-h-screen hidden md:flex">
@@ -43,28 +63,23 @@ export function JobFilterSidebar() {
         <AccordionItem value="location">
           <AccordionTrigger>Location</AccordionTrigger>
           <AccordionContent>
-            <RadioGroup defaultValue="all" className="mt-2 space-y-2">
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="all" id="loc-all" />
-                    <Label htmlFor="loc-all">All Pakistan</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="karachi" id="loc-karachi" />
-                    <Label htmlFor="loc-karachi">Karachi</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="lahore" id="loc-lahore" />
-                    <Label htmlFor="loc-lahore">Lahore</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="islamabad" id="loc-islamabad" />
-                    <Label htmlFor="loc-islamabad">Islamabad</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="remote" id="loc-remote" />
-                    <Label htmlFor="loc-remote">Remote</Label>
-                </div>
-            </RadioGroup>
+            <div className="relative mt-2 mb-4">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input 
+                    placeholder="Search locations..." 
+                    className="pl-10" 
+                    value={locationSearch}
+                    onChange={(e) => setLocationSearch(e.target.value)}
+                />
+            </div>
+            <div className="mt-2 space-y-2 max-h-40 overflow-y-auto">
+                {filteredLocations.map(location => (
+                    <div key={location.id} className="flex items-center space-x-2">
+                        <Checkbox id={`loc-${location.id}`} />
+                        <Label htmlFor={`loc-${location.id}`}>{location.label}</Label>
+                    </div>
+                ))}
+            </div>
           </AccordionContent>
         </AccordionItem>
         
