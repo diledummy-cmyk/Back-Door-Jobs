@@ -52,9 +52,9 @@ const prompt = ai.definePrompt({
 2.  **Search Strategy:** Use search engine dorks to find jobs. For example: 'site:*.pk/careers "{{keywords}}" -inurl:rozee -inurl:indeed' and set the search time to the last 30 days. Expand keywords with synonyms (e.g., 'data clerk' for 'data entry operator'). Focus on public sector undertakings, banks, and tech companies.
 3.  **Extraction:** For each discovered job, extract the direct URL, job title, a descriptive snippet, and a direct apply link. You must also calculate a 'backdoor score' from 1-10, where a higher score means the job is less visible on public boards. Estimate a salary in PKR if possible.
 4.  **Output:** Return the top 5-10 job cards. Include an 'alert' for fresh jobs (e.g., 'Fresh! 2 days old.').
-5.  **Personalization:** If a user CV is provided ({{{userCV}}}), add a `matchTip` like 'Fits your Excel skills.'
+5.  **Personalization:** If a user CV is provided ({{{userCV}}}), add a matchTip like 'Fits your Excel skills.'
 6.  **Language:** You can provide tips in Urdu if helpful, like suggesting direct contact: 'DM HR@company.pk.'
-7.  **Final Response:** Formulate a summary `response` string like 'Unearthed X backdoor ops for "{{keywords}}"! Top: [Show top job title]. Refine?'
+7.  **Final Response:** Formulate a summary response string like 'Unearthed X backdoor ops for "{{keywords}}"! Top: [Show top job title]. Refine?'
 
 User Input:
 Keywords: {{{keywords}}}
