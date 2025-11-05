@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, BadgePercent, Bot } from 'lucide-react';
+import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, BadgePercent, Bot, Search } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import { autoApplyBot, type AutoApplyBotOutput } from '@/ai/flows/auto-apply-bot
 import { userProfileData } from '@/lib/data';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CheckCircle, MailWarning, AlertCircle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 
 type JobCard = AiScraperOutput['jobs'][0];
@@ -269,14 +270,30 @@ export default function AdvancedSearchPage() {
                   )}
 
                   {!isLoading && !results && (
-                     <Card className="text-center py-12 col-span-full">
-                        <CardContent>
-                            <h3 className="text-xl font-semibold">Begin Your Search</h3>
-                            <p className="text-muted-foreground mt-2">
-                                Use the filters on the left to find hidden jobs tailored to you.
-                            </p>
-                        </CardContent>
-                    </Card>
+                     <div className="text-center py-12 col-span-full">
+                        <h2 className="text-2xl font-bold tracking-tight mb-4">Find Your Hidden Job</h2>
+                        <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
+                            Enter keywords, job titles, or companies to start your search, or use the advanced filters on the left.
+                        </p>
+                        <div className="flex w-full max-w-lg items-center space-x-2 mx-auto">
+                            <Input
+                                type="search"
+                                placeholder="e.g., 'React Developer in Lahore'"
+                                className="h-12 text-base"
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        handleSearch({ query: e.currentTarget.value });
+                                    }
+                                }}
+                            />
+                            <Button type="submit" size="lg" onClick={() => {
+                                const input = document.querySelector('input[type="search"]') as HTMLInputElement;
+                                handleSearch({ query: input?.value });
+                            }}>
+                                <Search className="mr-2 h-5 w-5" /> Search
+                            </Button>
+                        </div>
+                    </div>
                   )}
             </div>
              <AutoApplyModal job={jobForAutoApply} onClose={() => setJobForAutoApply(null)} userProfile={userProfileData} />
