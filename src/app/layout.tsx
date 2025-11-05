@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Khafi Kaam - Find Hidden Jobs in Pakistan',
+  title: 'BackdoorJobs - Find Hidden Jobs in Pakistan',
   description: 'Your platform to discover unadvertised job openings in Pakistan.',
 };
 

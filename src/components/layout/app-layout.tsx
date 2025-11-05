@@ -19,7 +19,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
              <div className="flex items-center gap-2 p-2">
                 <Building className="h-6 w-6 text-primary" />
                 <h1 className="text-lg font-semibold tracking-tighter text-foreground group-data-[collapsible=icon]:hidden">
-                  Khafi Kaam
+                  BackdoorJobs
                 </h1>
               </div>
           </SidebarGroup>

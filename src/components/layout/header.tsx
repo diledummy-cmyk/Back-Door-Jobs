@@ -21,7 +21,7 @@ export function Header() {
       <div className="hidden items-center gap-2 md:flex">
         <Building className="h-6 w-6 text-primary" />
         <h1 className="text-lg font-semibold tracking-tighter text-foreground">
-          Khafi Kaam
+          BackdoorJobs
         </h1>
       </div>
       <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
