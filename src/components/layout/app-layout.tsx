@@ -9,6 +9,7 @@ import {
 import { Building } from 'lucide-react';
 import { SidebarNav } from './sidebar-nav';
 import { Header } from './header';
+import { Footer } from './footer';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -30,9 +31,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className='bg-background'>
+      <SidebarInset className='bg-background flex flex-col'>
         <Header />
         <main className="flex-1 p-4 md:p-6">{children}</main>
+        <Footer />
       </SidebarInset>
     </SidebarProvider>
   );
