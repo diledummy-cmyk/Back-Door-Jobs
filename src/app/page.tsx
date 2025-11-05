@@ -55,7 +55,7 @@ export default function JobDiscoveryPage() {
   return (
     <div className="container mx-auto">
       <div className="text-center mb-4">
-        <h1 className="text-3xl font-bold tracking-tight">Authentic Open Jobs</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-center">Job Discover</h1>
          {results?.totalJobs && (
             <Badge variant="secondary" className="text-base py-1 px-3 mt-2">
                 TOTAL: {results.totalJobs}+ Live Authentic Jobs
