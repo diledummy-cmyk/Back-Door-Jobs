@@ -89,7 +89,7 @@ export default function JobDiscoveryPage() {
                                 <div className="h-6 w-3/4 bg-muted rounded animate-pulse"></div>
                                 <div className="h-4 w-1/2 bg-muted rounded animate-pulse"></div>
                             </div>
-                            <div className="h-8 w-16 bg-muted rounded-full animate-pulse"></div>
+                            <div className="h-10 w-10 bg-muted rounded-lg animate-pulse"></div>
                         </div>
                     </CardHeader>
                     <CardContent className="flex-grow space-y-3">
@@ -126,8 +126,8 @@ export default function JobDiscoveryPage() {
                                       <Briefcase className="h-4 w-4"/> {job.company}
                                     </CardDescription>
                                 </div>
-                                 <Button variant="ghost" size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>
-                                    <Heart className={cn("h-6 w-6", isSaved ? "text-primary fill-current" : "text-muted-foreground")} />
+                                 <Button variant="default" size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>
+                                    <Heart className={cn("h-6 w-6 text-primary-foreground", isSaved && "fill-current")} />
                                     <span className="sr-only">Save job</span>
                                 </Button>
                             </div>
@@ -198,3 +198,5 @@ export default function JobDiscoveryPage() {
     </div>
   );
 }
+
+    
