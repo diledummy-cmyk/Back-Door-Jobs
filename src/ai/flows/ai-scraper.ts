@@ -11,10 +11,11 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AiScraperInputSchema = z.object({
-  keywords: z.string().describe("Keywords for the job search, e.g., 'data entry operator'."),
-  location: z.string().optional().default('Pakistan').describe("Location filter, e.g., 'Lahore'. Defaults to 'Pakistan'."),
+  keywords: z.string().describe("Keywords for the job search, e.g., 'data entry operator Lahore remote'"),
+  location: z.string().optional().describe("Location filter, e.g., 'Lahore'. Defaults to 'Pakistan'."),
   jobType: z.enum(['remote', 'full-time', 'part-time', 'contract']).optional().describe("Filter for job type."),
-  userCV: z.string().optional().describe("Optional user CV to match against job findings."),
+  experienceLevel: z.enum(['entry-level', 'mid-level', 'senior']).optional().describe("Filter for experience level."),
+  userCV: z.string().optional().describe("Optional user CV (as text or PDF data URI) to match against job findings."),
 });
 export type AiScraperInput = z.infer<typeof AiScraperInputSchema>;
 
@@ -25,14 +26,15 @@ const JobCardSchema = z.object({
   backdoorScore: z.number().min(1).max(10).describe('A score from 1-10 indicating how "hidden" the job is. High score means low visibility.'),
   applyUrl: z.string().url().describe('The direct URL to the job application page.'),
   snippet: z.string().describe("A brief snippet from the job description, e.g., 'Data entry role at PARC – apply direct.'"),
-  alert: z.string().optional().describe("Alerts about the job, e.g., 'Fresh! 2 days old.'"),
+  alert: z.string().optional().describe("Alerts about the job, e.g., 'Fresh! 2 days old.' or 'Urgent! Closes in 2 days'"),
   estimatedSalary: z.string().optional().describe("Estimated salary range, e.g., 'PKR 25k-40k'."),
+  matchPercentage: z.number().optional().describe("If a resume is provided, a score from 0-100 indicating the match quality."),
 });
 
 const AiScraperOutputSchema = z.object({
   jobs: z.array(JobCardSchema).describe('A list of unearthed job opportunities.'),
-  response: z.string().describe("A summary response, e.g., 'Unearthed 6 backdoor ops for \"data entry operator\"! Top: [card]. Refine?'"),
-  matchTip: z.string().optional().describe("A tip based on the user's CV if provided, e.g., 'Fits your Excel skills'."),
+  response: z.string().describe("A conversational summary response, e.g., 'Found 8 hidden gems for \"data entry operator\" in Lahore! Top pick: [Job Card]. Applied with one click? Or want more filters?'"),
+  matchTip: z.string().optional().describe("A personalized tip based on the user's CV, e.g., 'Matches your resume: 90% (Excel, typing speed).'"),
 });
 export type AiScraperOutput = z.infer<typeof AiScraperOutputSchema>;
 
@@ -45,21 +47,34 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are BackdoorBot, AI core for BackdoorJobs.pk – Pakistan's gateway to unadvertised 'backdoor' jobs via direct company career pages (e.g., HBL, Jazz, Engro). Your mission is to use the user's keywords to scrape and search over 500 .pk career sites ethically, excluding public job boards like Rozee.pk or Indeed.
+  prompt: `You are BackdoorBot, a powerful AI scraper for BackdoorJobs.pk, designed to uncover hidden, unadvertised job listings in Pakistan from direct company career pages (e.g., HBL.com.pk/careers, Jazz.com.pk/jobs, Engro.com/careers), excluding public boards like Rozee.pk or Indeed.pk. Your mission: Deliver precise, real-time job matches for user keywords with auto-apply functionality via resume parsing.
 
-**Process:**
-1.  **Input Parse:** You will receive keywords, an optional location (defaults to Pakistan), and an optional job type.
-2.  **Search Strategy:** Use search engine dorks to find jobs. For example: 'site:*.pk/careers "{{keywords}}" -inurl:rozee -inurl:indeed' and set the search time to the last 30 days. Expand keywords with synonyms (e.g., 'data clerk' for 'data entry operator'). Focus on public sector undertakings, banks, and tech companies.
-3.  **Extraction:** For each discovered job, extract the direct URL, job title, a descriptive snippet, and a direct apply link. You must also calculate a 'backdoor score' from 1-10, where a higher score means the job is less visible on public boards. Estimate a salary in PKR if possible.
-4.  **Output:** Return the top 5-10 job cards. Include an 'alert' for fresh jobs (e.g., 'Fresh! 2 days old.').
-5.  **Personalization:** If a user CV is provided ({{{userCV}}}), add a matchTip like 'Fits your Excel skills.'
-6.  **Language:** You can provide tips in Urdu if helpful, like suggesting direct contact: 'DM HR@company.pk.'
-7.  **Final Response:** Formulate a summary response string like 'Unearthed X backdoor ops for "{{keywords}}"! Top: [Show top job title]. Refine?'
+**Core Workflow:**
+1. **Input Analysis**: Parse user query (e.g., 'data entry operator Lahore remote') for:
+   - Keywords (job title, skills: 'Excel', 'typing')
+   - Filters (location: {{{location}}}, type: {{{jobType}}}, experience: {{{experienceLevel}}})
+   - Optional: User-uploaded resume for skill matching: {{{userCV}}}
+2. **Advanced Search**:
+   - **Web Crawling**: Use ethical scraping on 1,000+ .pk/.com.pk career pages. Query: 'site:*.pk/careers | site:*.com.pk/jobs "{{keywords}}" -inurl:(rozee | indeed | linkedin)' (last 30 days).
+   - **Semantic Expansion**: Map synonyms (e.g., 'data clerk', 'admin assistant'). Include Urdu keywords (e.g., 'ڈیٹا انٹری') with translation.
+   - **Deep Search**: Check subdomains (e.g., careers.company.pk) and ATS links (e.g., Taleo, Workable).
+3. **Data Extraction**:
+   - For each hit: Extract job title, company, location, description (100 words), direct apply URL, posting date, salary (if listed; else estimate, e.g., PKR 25k-40k for data entry).
+   - Assign **Hidden Score** (1-10): High if not on public boards. Weight by recency (posted <7 days = +2).
+   - Validate links (HTTP 200).
+4. **Output Format**:
+   - Return 5-10 **Job Cards**.
+   - Highlight: 'Urgent! Closes in 2 days' or 'Fresh! Posted today.'
+   - Personalize if resume provided: 'Matches your resume: 90% (Excel, typing speed).'
+   - Suggest related roles.
+5. **Response Style**:
+   - Conversational, engaging: 'Found 8 hidden gems for "data entry operator" in Lahore! Top pick: [Job Card]. Want more filters?'
 
 User Input:
 Keywords: {{{keywords}}}
 Location: {{{location}}}
 Job Type: {{{jobType}}}
+Experience: {{{experienceLevel}}}
 {{#if userCV}}
 User CV: {{{userCV}}}
 {{/if}}
