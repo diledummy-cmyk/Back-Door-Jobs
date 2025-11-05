@@ -179,50 +179,46 @@ export default function ScraperPage() {
           AI Job Scraper
         </h1>
         <p className="text-muted-foreground mt-2 text-lg">
-          Select a sector, enter your keywords, and let BackdoorNinja find hidden jobs for you.
+          Let BackdoorNinja find hidden jobs for you in Pakistan's top sectors.
         </p>
       </div>
 
       <Card className="max-w-3xl mx-auto w-full shadow-lg">
         <CardContent className="p-6 space-y-6">
           <div className="space-y-2 text-center">
-            <h3 className="font-semibold">1. Choose a Sector</h3>
-            <p className="text-sm text-muted-foreground">Focus your search on either government or private organizations.</p>
+            <h3 className="font-semibold text-lg">1. Choose a Sector</h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
               onClick={() => handleSectorSelect('govt')}
               className={cn(
-                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-200",
+                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
                   selectedSector === 'govt' 
                     ? 'border-primary bg-primary/5' 
-                    : 'border-border hover:border-primary/50 hover:bg-muted/50'
+                    : 'border-border hover:border-primary/50'
               )}
             >
               <Building className="h-8 w-8 text-destructive" />
-              <h4 className="text-lg font-semibold">Government Jobs</h4>
-              <p className="text-sm text-muted-foreground text-center">PSUs, Federal & Provincial Depts.</p>
+              <h4 className="text-lg font-semibold">Government of Pakistan</h4>
             </button>
             <button
               onClick={() => handleSectorSelect('private')}
               className={cn(
-                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-200",
+                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
                   selectedSector === 'private'
                     ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/50 hover:bg-muted/50'
+                    : 'border-border hover:border-primary/50'
               )}
             >
               <Users className="h-8 w-8 text-primary" />
-              <h4 className="text-lg font-semibold">Private Jobs</h4>
-              <p className="text-sm text-muted-foreground text-center">Tech, Banks, Telecom, FMCG & more.</p>
+              <h4 className="text-lg font-semibold">Private Sector</h4>
             </button>
           </div>
       
           <div className={cn('space-y-4 transition-opacity duration-500', !selectedSector ? 'opacity-40 pointer-events-none' : 'opacity-100')}>
             <Separator />
              <div className="space-y-2 text-center">
-                <h3 className="font-semibold">2. Enter Keywords</h3>
-                <p className="text-sm text-muted-foreground">Provide a job title or skill to start scraping.</p>
+                <h3 className="font-semibold text-lg">2. Enter Keywords</h3>
              </div>
               <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-start gap-4">
