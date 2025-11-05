@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
-import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, BadgePercent, Bot, Search } from 'lucide-react';
+import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, Bot, Search, Heart } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
@@ -123,6 +124,19 @@ export default function AdvancedSearchPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [jobForAutoApply, setJobForAutoApply] = useState<JobCard | null>(null);
   const [filteredCount, setFilteredCount] = useState<number | null>(null);
+  const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
+
+  const toggleSaveJob = (jobId: string) => {
+    setSavedJobs(prev => {
+        const newSaved = new Set(prev);
+        if (newSaved.has(jobId)) {
+            newSaved.delete(jobId);
+        } else {
+            newSaved.add(jobId);
+        }
+        return newSaved;
+    });
+  };
 
   useEffect(() => {
     // Initial fetch on component mount can be added here if needed
@@ -197,6 +211,7 @@ export default function AdvancedSearchPage() {
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {results.jobs.map((job, index) => {
                             const daysUntilExpiry = job.lastDate ? getDaysUntilExpiry(job.lastDate) : Infinity;
+                            const isSaved = savedJobs.has(job.title + job.company);
 
                             return (
                                 <Card key={index} className="flex flex-col transition-all duration-300 hover:border-primary hover:shadow-2xl hover:-translate-y-1.5 animate-fade-in" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'backwards'}}>
@@ -208,12 +223,10 @@ export default function AdvancedSearchPage() {
                                                   <Briefcase className="h-4 w-4"/> {job.company}
                                                 </CardDescription>
                                             </div>
-                                            {job.vacancies && (
-                                                <div className="flex items-center gap-2 text-primary font-bold">
-                                                    <Users className="h-4 w-4"/>
-                                                    <span>{job.vacancies} Vacancies</span>
-                                                </div>
-                                            )}
+                                            <Button variant="ghost" size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>
+                                                <Heart className={cn("h-6 w-6", isSaved ? "text-red-500 fill-current" : "text-muted-foreground")} />
+                                                <span className="sr-only">Save job</span>
+                                            </Button>
                                         </div>
                                     </CardHeader>
                                     <CardContent className="flex-grow space-y-3">
@@ -221,6 +234,12 @@ export default function AdvancedSearchPage() {
                                         <div className="space-y-2 text-sm text-muted-foreground">
                                             <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
                                             {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
+                                            {job.vacancies && (
+                                                <div className="flex items-center gap-2 text-primary font-bold">
+                                                    <Users className="h-4 w-4"/>
+                                                    <span>{job.vacancies} Vacancies</span>
+                                                </div>
+                                            )}
                                         </div>
                                     </CardContent>
                                     <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">

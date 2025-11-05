@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
-import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, BadgePercent } from 'lucide-react';
+import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, Heart } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
@@ -35,12 +36,24 @@ const getDateBadgeClass = (days: number): string => {
 export default function JobDiscoveryPage() {
   const [results, setResults] = useState<AiScraperOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
+
+  const toggleSaveJob = (jobId: string) => {
+    setSavedJobs(prev => {
+        const newSaved = new Set(prev);
+        if (newSaved.has(jobId)) {
+            newSaved.delete(jobId);
+        } else {
+            newSaved.add(jobId);
+        }
+        return newSaved;
+    });
+  };
 
   useEffect(() => {
     const fetchJobs = async () => {
       setIsLoading(true);
       try {
-        // Run scraper with broad keywords to get all jobs initially
         const scraperResult = await aiScraper({ keywords: "job", sector: "private" });
         setResults(scraperResult);
       } catch (error) {
@@ -101,23 +114,22 @@ export default function JobDiscoveryPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {results.jobs.map((job, index) => {
                 const daysUntilExpiry = job.lastDate ? getDaysUntilExpiry(job.lastDate) : Infinity;
+                const isSaved = savedJobs.has(job.title + job.company); // Use a unique identifier
 
                 return (
                     <Card key={index} className="flex flex-col transition-all duration-300 hover:border-primary hover:shadow-2xl hover:-translate-y-1.5 animate-fade-in" style={{animationDelay: `${index * 50}ms`, animationFillMode: 'backwards'}}>
                         <CardHeader>
-                            <div className="flex justify-between items-start gap-4">
+                           <div className="flex justify-between items-start gap-4">
                                 <div className="flex-1">
                                     <CardTitle className="text-xl">{job.title}</CardTitle>
                                     <CardDescription className="flex items-center gap-2 mt-1">
                                       <Briefcase className="h-4 w-4"/> {job.company}
                                     </CardDescription>
                                 </div>
-                                {job.vacancies && (
-                                    <div className="flex items-center gap-2 text-primary font-bold">
-                                        <Users className="h-4 w-4"/>
-                                        <span>{job.vacancies} Vacancies</span>
-                                    </div>
-                                )}
+                                 <Button variant="ghost" size="icon" className="shrink-0" onClick={() => toggleSaveJob(job.title + job.company)}>
+                                    <Heart className={cn("h-6 w-6", isSaved ? "text-red-500 fill-current" : "text-muted-foreground")} />
+                                    <span className="sr-only">Save job</span>
+                                </Button>
                             </div>
                         </CardHeader>
                         <CardContent className="flex-grow space-y-3">
@@ -125,6 +137,12 @@ export default function JobDiscoveryPage() {
                             <div className="space-y-2 text-sm text-muted-foreground">
                                 <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
                                 {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
+                                 {job.vacancies && (
+                                    <div className="flex items-center gap-2 text-primary font-bold">
+                                        <Users className="h-4 w-4"/>
+                                        <span>{job.vacancies} Vacancies</span>
+                                    </div>
+                                )}
                             </div>
                         </CardContent>
                         <CardFooter className="flex-col items-start gap-3 mt-auto pt-4">
@@ -132,7 +150,7 @@ export default function JobDiscoveryPage() {
                                 {job.alert === 'Expiry Soon' && (
                                     <Badge variant="destructive" className="font-bold">{job.alert}</Badge>
                                 )}
-                                {job.lastDate && daysUntilExpiry < 90 && ( // Only show date if it's within 90 days
+                                {job.lastDate && daysUntilExpiry < 90 && (
                                     <div className={cn("flex items-center gap-2 text-sm", getDateBadgeClass(daysUntilExpiry))}>
                                         <CalendarDays className="h-4 w-4" />
                                         <span>Apply by {format(parseISO(job.lastDate), 'PPP')}</span>
