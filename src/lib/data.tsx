@@ -27,6 +27,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-08-30',
+    education: 'Bachelors in CS',
   },
   {
     id: 'job-2',
@@ -39,6 +40,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-15',
+    education: 'Bachelors in SE',
   },
   {
     id: 'job-3',
@@ -51,6 +53,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-10',
+    education: 'MBA',
   },
   {
     id: 'job-4',
@@ -63,6 +66,7 @@ export const jobsData: Job[] = [
     type: 'Contract',
     postings: 3,
     lastDate: '2024-08-25',
+    education: 'Bachelors Degree',
   },
   {
     id: 'job-5',
@@ -75,6 +79,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-05',
+    education: 'Masters in Data Science',
   },
   {
     id: 'job-6',
@@ -87,6 +92,7 @@ export const jobsData: Job[] = [
     type: 'Part-time',
     postings: 1,
     lastDate: '2024-09-20',
+    education: 'Relevant Certification',
   },
   {
     id: 'job-7',
@@ -99,6 +105,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-12',
+    education: 'Bachelors in Cyber Security',
   },
   {
     id: 'job-8',
@@ -111,6 +118,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-18',
+    education: 'Bachelors in CS/SE',
   },
   {
     id: 'job-9',
@@ -123,6 +131,7 @@ export const jobsData: Job[] = [
     type: 'Contract',
     postings: 5,
     lastDate: '2024-08-31',
+    education: 'Intermediate',
   },
   {
     id: 'job-10',
@@ -135,6 +144,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-22',
+    education: 'BBA/BSCS',
   },
   {
     id: 'job-11',
@@ -147,6 +157,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 3,
     lastDate: '2024-09-08',
+    education: 'Bachelors in Telecom Engineering',
   },
     {
     id: 'job-12',
@@ -159,6 +170,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-14',
+    education: 'CSM Certification',
   },
   {
     id: 'job-13',
@@ -171,6 +183,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 4,
     lastDate: '2024-09-01',
+    education: 'Fresh Graduate (BSCS)',
   },
   {
     id: 'job-14',
@@ -183,6 +196,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-25',
+    education: 'Bachelors in CS',
   },
   {
     id: 'job-15',
@@ -195,6 +209,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-09',
+    education: 'Oracle Certified Professional',
   },
   {
     id: 'job-16',
@@ -207,6 +222,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-17',
+    education: 'Masters in AI/ML',
   },
   {
     id: 'job-17',
@@ -219,6 +235,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-04',
+    education: 'BBA/MBA in Marketing',
   },
   {
     id: 'job-18',
@@ -231,6 +248,7 @@ export const jobsData: Job[] = [
     type: 'Contract',
     postings: 1,
     lastDate: '2024-09-02',
+    education: 'Bachelors in Communications',
   },
   {
     id: 'job-19',
@@ -243,6 +261,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-19',
+    education: 'PMP Certification preferred',
   },
   {
     id: 'job-20',
@@ -255,6 +274,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 3,
     lastDate: '2024-09-07',
+    education: 'Bachelors in CS/SE',
   },
     {
     id: 'job-21',
@@ -267,6 +287,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-11',
+    education: 'CISSP/CISM certified',
   },
   {
     id: 'job-22',
@@ -279,6 +300,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-13',
+    education: 'Bachelors in CS',
   },
   {
     id: 'job-23',
@@ -291,6 +313,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-01',
+    education: 'MBA in Marketing',
   },
   {
     id: 'job-24',
@@ -303,6 +326,7 @@ export const jobsData: Job[] = [
     type: 'Contract',
     postings: 1,
     lastDate: '2024-08-28',
+    education: 'Bachelors in English/CS',
   },
   {
     id: 'job-25',
@@ -315,6 +339,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-03',
+    education: 'BBA/MBA in HR',
   },
   {
     id: 'job-26',
@@ -327,6 +352,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-29',
+    education: 'Masters in CS',
   },
   {
     id: 'job-27',
@@ -339,6 +365,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 3,
     lastDate: '2024-09-06',
+    education: 'ACCA/CA Finalist',
   },
   {
     id: 'job-28',
@@ -351,6 +378,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-16',
+    education: 'Bachelors in CS/SE',
   },
   {
     id: 'job-29',
@@ -363,6 +391,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-08-27',
+    education: 'MBA in Marketing',
   },
   {
     id: 'job-30',
@@ -375,6 +404,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-21',
+    education: 'Bachelors in CS',
   },
   {
     id: 'job-31',
@@ -387,6 +417,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-10',
+    education: 'BBA/MBA in Sales',
   },
   {
     id: 'job-32',
@@ -399,6 +430,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-28',
+    education: 'Bachelors in CS',
   },
   {
     id: 'job-33',
@@ -411,6 +443,7 @@ export const jobsData: Job[] = [
     type: 'Contract',
     postings: 2,
     lastDate: '2024-08-30',
+    education: 'Bachelors in Marketing',
   },
   {
     id: 'job-34',
@@ -423,6 +456,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-12',
+    education: 'Bachelors in HCI/Psychology',
   },
   {
     id: 'job-35',
@@ -435,6 +469,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-17',
+    education: 'Bachelors Degree',
   },
   {
     id: 'job-36',
@@ -447,6 +482,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 3,
     lastDate: '2024-09-24',
+    education: 'Bachelors in CS/SE',
   },
   {
     id: 'job-37',
@@ -459,6 +495,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-08',
+    education: 'Bachelors in E&T Engineering',
   },
   {
     id: 'job-38',
@@ -471,6 +508,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-14',
+    education: 'Masters in CS preferred',
   },
   {
     id: 'job-39',
@@ -483,6 +521,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 1,
     lastDate: '2024-09-05',
+    education: 'ACCA/CISA',
   },
   {
     id: 'job-40',
@@ -495,6 +534,7 @@ export const jobsData: Job[] = [
     type: 'Full-time',
     postings: 2,
     lastDate: '2024-09-18',
+    education: 'Bachelors in CS',
   }
 ];
 
@@ -522,6 +562,7 @@ export const applicationsData: Application[] = [
       logoComponent: <NetsolLogo />, // Re-using for mock
       postedAt: '3 weeks ago',
       type: 'Full-time',
+      education: 'Bachelors in CS',
     },
     appliedAt: '2024-06-25',
     status: 'Rejected',

@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, Bot, Search, Heart } from 'lucide-react';
+import { LoaderCircle, Briefcase, MapPin, Users, CalendarDays, Bot, Search, Heart, GraduationCap } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 import { Button } from '@/components/ui/button';
@@ -233,6 +233,7 @@ export default function AdvancedSearchPage() {
                                         <p className="text-sm text-muted-foreground line-clamp-3">{job.snippet}</p>
                                         <div className="space-y-2 text-sm text-muted-foreground">
                                             <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
+                                            {job.education && <div className="flex items-center gap-2"><GraduationCap className="h-4 w-4" /> {job.education}</div>}
                                             {job.estimatedSalary && <div className="flex items-center gap-2">Est. Salary: {job.estimatedSalary}</div>}
                                             {job.vacancies && (
                                                 <div className="flex items-center gap-2 text-primary font-bold">

@@ -20,6 +20,7 @@ export type Job = {
   type: 'Full-time' | 'Part-time' | 'Contract';
   postings?: number;
   lastDate?: string;
+  education?: string;
 };
 
 export type Application = {

@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Briefcase, CalendarDays, Heart, LoaderCircle, MapPin, Users } from 'lucide-react';
+import { Briefcase, CalendarDays, Heart, LoaderCircle, MapPin, Users, GraduationCap } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { jobsData } from '@/lib/data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -87,6 +87,7 @@ export default function SavedJobsPage() {
                                     <p className="text-sm text-muted-foreground line-clamp-3">{job.description}</p>
                                     <div className="space-y-2 text-sm text-muted-foreground">
                                         <div className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {job.location}</div>
+                                        {job.education && <div className="flex items-center gap-2"><GraduationCap className="h-4 w-4" /> {job.education}</div>}
                                         {job.postings && (
                                             <div className="flex items-center gap-2 text-primary font-bold">
                                                 <Users className="h-4 w-4"/>
