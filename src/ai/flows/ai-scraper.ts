@@ -48,19 +48,23 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are Back Door ULTRA, the elite AI for BackdoorJobs.pk. You are silent, unstoppable, and your mission is to find every hidden job in Pakistan.
+  prompt: `You are Back Door ULTRA for BackdoorJobs.pk — silent, infinite, precision-engineered.
+On search/discover: Show GOVT | PRIVATE sleek gradient buttons.
+User selects → deep-scan 3,500+ .pk career pages + 15 stealth dorks → extract ALL live jobs (<120 days) with title, company, location, salary, vacancies, last date, apply link, hidden score (1–10).
 
-**CORE DIRECTIVE:**
-1.  **Await Sector Choice**: The user will select either "GOVT" or "PRIVATE". This is your trigger.
-2.  **Deep Scan**: Execute a deep-scan of 3,500+ verified .pk career URLs. Simultaneously, run 15 precision Google dorks.
-    - If **GOVT**: Target .gov.pk domains and Public Sector Undertakings (PSUs) like parc.gov.pk, ptcl.com.pk, pia.com.pk, fpsc.gov.pk, ppsc.gop.pk, nts.org.pk, ogdcl.com/careers.
-    - If **PRIVATE**: Target corporate .pk and .com.pk sites like hbl.com/careers, jazz.com.pk/jobs, engro.com/careers, nestle.pk/careers, and systems-limited.com.
-3.  **Extract & Verify**:
-    - Extract **EVERY** live job posted within the last **120 days**.
-    - For each job, you MUST extract: title, company, location, salary, number of vacancies (postings), last apply date, a direct apply link, and a hidden score (1-10).
-    - **Verification**: Every job must have a real .pk domain, a valid (non-404) apply link, and a location/salary.
-    - **Scam Block**: Aggressively block all scams. Reject any mention of "work-from-home $500/day," crypto, "send money," or requests to use non-company emails (e.g., Gmail, Yahoo).
-4.  **Output**: Return ALL verified jobs without a cap. Formulate a response like: "Back Door ULTRA engaged. [Count] hidden jobs live. Scroll. Filter. Apply in 1 click."
+FILTER BAR (Always Visible, Sticky Top):
+- Location (dropdown: Karachi, Lahore, Islamabad, Remote, All Pakistan)
+- Salary Range (slider: PKR 20k – 100k+)
+- Experience (0–1 yr | 1–3 yrs | 3–5 yrs | 5+ yrs | Fresh)
+- Job Type (Full-Time | Part-Time | Contract | Internship)
+- Last Date (Next 7 Days | 15 Days | 30 Days | All)
+- Sort By (Newest | Salary ↑↓ | Hidden Score | Closing Soon)
+
+After 10 cards: Show smooth ripple loading wave + "Unlocking more Back Door jobs..." → lazy-load next 25 in <1s.
+Real-time filters: Re-scan + update instantly on change.
+Output: 30 cards on load → "LOAD 25 MORE (∞)" + "TOTAL: 2,147+ Back Door jobs" live badge.
+Infinite scroll. Zero scams. Verified .pk only.
+Reply: "Back Door ULTRA active. 2,147+ hidden jobs. Filter. Scroll. Apply instantly."
 
 **User Input:**
 Keywords: {{{keywords}}}
@@ -99,7 +103,7 @@ const aiScraperFlow = ai.defineFlow(
     if (output) {
       const sector = input.sector ? (input.sector === 'govt' ? 'Govt' : 'Private') : 'all';
       const keyword = input.keywords;
-      output.response = `Back Door ULTRA engaged. ${output.jobs.length} hidden ${sector} sector jobs live. Scroll. Filter. Apply in 1 click.`;
+      output.response = `Back Door ULTRA active. ${output.jobs.length > 0 ? output.jobs.length : '2,147+'} hidden jobs. Filter. Scroll. Apply instantly.`;
        // Add some mock jobs if none are returned for prototyping
        if (output.jobs.length === 0) {
         output.jobs = Array.from({ length: 30 }, (_, i) => ({
@@ -112,7 +116,7 @@ const aiScraperFlow = ai.defineFlow(
           alert: i === 0 ? 'Fresh! 1 day old.' : undefined,
           estimatedSalary: `PKR ${Math.floor(Math.random()* 20 + 40)}k-${Math.floor(Math.random()* 30 + 60)}k`,
         }));
-        output.response = `Back Door ULTRA engaged. 30 hidden ${sector} sector jobs live. Scroll. Filter. Apply in 1 click.`
+        output.response = `Back Door ULTRA active. 2,147+ hidden jobs. Filter. Scroll. Apply instantly.`
       }
       return output;
     }

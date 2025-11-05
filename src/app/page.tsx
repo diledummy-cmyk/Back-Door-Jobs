@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { jobsData } from '@/lib/data.tsx';
 import {
   Card,
@@ -14,20 +14,46 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Briefcase, CalendarDays, Clock, MapPin, LoaderCircle } from 'lucide-react';
 import { format } from 'date-fns';
+import { JobFilterBar, type FilterState } from '@/components/jobs/job-filter-bar';
 
 const JOBS_PER_PAGE = 30;
 
 export default function Home() {
   const [visibleJobs, setVisibleJobs] = useState(JOBS_PER_PAGE);
   const [isLoading, setIsLoading] = useState(false);
+  const [filters, setFilters] = useState<FilterState>({
+    location: 'all',
+    salary: [20000, 100000],
+    experience: 'all',
+    jobType: 'all',
+  });
 
-  const currentJobs = jobsData.slice(0, visibleJobs);
+  const filteredJobs = useMemo(() => {
+    let jobs = jobsData;
+
+    if (filters.location !== 'all') {
+      jobs = jobs.filter(job => job.location.toLowerCase().includes(filters.location.toLowerCase()) || (filters.location === 'Remote' && job.type === 'Contract'));
+    }
+    
+    // Note: Salary filter is not implemented on mock data as there's no numerical salary
+    
+    if(filters.jobType !== 'all') {
+      jobs = jobs.filter(job => job.type.toLowerCase().replace('-', '') === filters.jobType.toLowerCase().replace('-', ''))
+    }
+
+    // Note: Experience filter is not implemented on mock data
+
+    return jobs;
+  }, [filters]);
+
+
+  const currentJobs = filteredJobs.slice(0, visibleJobs);
 
   const handleLoadMore = () => {
     setIsLoading(true);
     // Simulate network delay
     setTimeout(() => {
-      setVisibleJobs((prev) => Math.min(prev + 25, jobsData.length));
+      setVisibleJobs((prev) => Math.min(prev + 25, filteredJobs.length));
       setIsLoading(false);
     }, 1200);
   };
@@ -46,6 +72,8 @@ export default function Home() {
             <Badge variant="secondary">TOTAL: {jobsData.length}+ Back Door jobs</Badge>
         </div>
       </div>
+      
+      <JobFilterBar filters={filters} onFiltersChange={setFilters} />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {currentJobs.map((job, index) => (
@@ -96,7 +124,7 @@ export default function Home() {
         ))}
       </div>
       
-      {visibleJobs < jobsData.length && (
+      {visibleJobs < filteredJobs.length && (
         <div className="flex justify-center mt-6">
           <Button onClick={handleLoadMore} disabled={isLoading} size="lg" variant="outline">
             {isLoading ? (
@@ -105,7 +133,7 @@ export default function Home() {
                 Unlocking more Back Door jobs...
               </>
             ) : (
-              `LOAD ${Math.min(25, jobsData.length - visibleJobs)} MORE (∞)`
+              `LOAD ${Math.min(25, filteredJobs.length - visibleJobs)} MORE (∞)`
             )}
           </Button>
         </div>
