@@ -18,9 +18,12 @@ import { userProfileData } from '@/lib/data';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CheckCircle, MailWarning, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 
 
 type JobCard = AiScraperOutput['jobs'][0];
+
+const JOBS_PER_PAGE = 15;
 
 const getDaysUntilExpiry = (lastDate: string): number => {
     try {
@@ -125,6 +128,7 @@ export default function AdvancedSearchPage() {
   const [jobForAutoApply, setJobForAutoApply] = useState<JobCard | null>(null);
   const [filteredCount, setFilteredCount] = useState<number | null>(null);
   const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
+  const [currentPage, setCurrentPage] = useState(1);
 
   const toggleSaveJob = (jobId: string) => {
     setSavedJobs(prev => {
@@ -137,15 +141,10 @@ export default function AdvancedSearchPage() {
         return newSaved;
     });
   };
-
-  useEffect(() => {
-    // Initial fetch on component mount can be added here if needed
-    // For now, we wait for a filter interaction
-  }, []);
   
-  // A function to be called from the sidebar
   const handleSearch = async (filters: any) => {
       setIsLoading(true);
+      setCurrentPage(1);
       try {
         const scraperResult = await aiScraper({ keywords: filters.query || "job", ...filters });
         setResults(scraperResult);
@@ -156,6 +155,13 @@ export default function AdvancedSearchPage() {
         setIsLoading(false);
       }
   }
+
+  const paginatedJobs = results?.jobs.slice(
+    (currentPage - 1) * JOBS_PER_PAGE,
+    currentPage * JOBS_PER_PAGE
+  ) || [];
+
+  const totalPages = results ? Math.ceil(results.jobs.length / JOBS_PER_PAGE) : 0;
 
   return (
     <div className="flex flex-1">
@@ -177,7 +183,7 @@ export default function AdvancedSearchPage() {
 
                 {isLoading && (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                        {Array.from({length: 9}).map((_, index) => (
+                        {Array.from({length: JOBS_PER_PAGE}).map((_, index) => (
                              <Card key={index} className="flex flex-col">
                                 <CardHeader>
                                     <div className="flex justify-between items-start gap-4">
@@ -209,7 +215,7 @@ export default function AdvancedSearchPage() {
                 {!isLoading && results && (
                     <div className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                        {results.jobs.map((job, index) => {
+                        {paginatedJobs.map((job, index) => {
                             const daysUntilExpiry = job.lastDate ? getDaysUntilExpiry(job.lastDate) : Infinity;
                             const isSaved = savedJobs.has(job.title + job.company);
 
@@ -269,19 +275,24 @@ export default function AdvancedSearchPage() {
                             );
                         })}
                         </div>
-                        {results.jobs.length > 0 && (
-                            <div className="flex justify-center mt-6">
-                                <Button variant="outline" size="lg" disabled={isLoading}>
-                                     {isLoading ? (
-                                        <>
-                                            <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                                            Unlocking more...
-                                        </>
-                                    ) : (
-                                       "LOAD 25 MORE (∞)"
-                                    )}
-                                </Button>
-                            </div>
+                        {totalPages > 1 && (
+                            <Pagination className="mt-8">
+                                <PaginationContent>
+                                    <PaginationItem>
+                                        <PaginationPrevious href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.max(1, p - 1)); }} />
+                                    </PaginationItem>
+                                    {[...Array(totalPages)].map((_, i) => (
+                                        <PaginationItem key={i}>
+                                            <PaginationLink href="#" isActive={currentPage === i + 1} onClick={(e) => { e.preventDefault(); setCurrentPage(i + 1); }}>
+                                                {i + 1}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    ))}
+                                    <PaginationItem>
+                                        <PaginationNext href="#" onClick={(e) => { e.preventDefault(); setCurrentPage(p => Math.min(totalPages, p + 1)); }}/>
+                                    </PaginationItem>
+                                </PaginationContent>
+                            </Pagination>
                         )}
                         {results.jobs.length === 0 && (
                            <Card className="text-center py-12 col-span-full">
