@@ -6,7 +6,8 @@ import type { JobMatch, Job } from '@/lib/types';
 
 // In a real app, you would fetch jobs from a database.
 // Here we'll just use a subset of our mock data.
-const jobsToMatch: Job[] = jobsData.slice(0, 3);
+// Reduced from 3 to 1 to avoid hitting API rate limits.
+const jobsToMatch: Job[] = jobsData.slice(0, 1);
 
 export async function getJobMatches(): Promise<JobMatch[]> {
   const jobSeekerProfile = `
