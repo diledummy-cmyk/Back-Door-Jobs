@@ -31,9 +31,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className='bg-background flex flex-col'>
+      <SidebarInset className='flex flex-col'>
         <Header />
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 container py-4 md:py-6">{children}</main>
         <Footer />
       </SidebarInset>
     </SidebarProvider>

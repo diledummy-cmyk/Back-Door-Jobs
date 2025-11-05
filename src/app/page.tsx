@@ -34,9 +34,9 @@ export default function Home() {
 
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="container flex flex-col gap-6 animate-fade-in">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1>
           Discover Hidden Jobs
         </h1>
         <p className="text-muted-foreground">
@@ -44,13 +44,13 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {currentJobs.map((job) => (
-          <Card key={job.id} className="flex flex-col transition-transform transform hover:-translate-y-1 hover:shadow-lg">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {currentJobs.map((job, index) => (
+          <Card key={job.id} className="flex flex-col transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl border border-transparent hover:border-accent animate-fade-in" style={{animationDelay: `${index * 50}ms`}}>
             <CardHeader className="flex flex-row items-start gap-4">
               {job.logoComponent}
               <div className="flex-1">
-                <CardTitle className="text-lg">{job.title}</CardTitle>
+                <CardTitle className="text-xl">{job.title}</CardTitle>
                 <CardDescription>{job.company}</CardDescription>
               </div>
             </CardHeader>
@@ -85,7 +85,7 @@ export default function Home() {
               </div>
             </CardContent>
             <CardFooter>
-                <Button className="w-full bg-primary text-primary-foreground">
+                <Button className="w-full">
                     Apply in 1-Click
                 </Button>
             </CardFooter>
@@ -95,7 +95,7 @@ export default function Home() {
       
       {visibleJobs < jobsData.length && (
         <div className="flex justify-center mt-6">
-          <Button onClick={handleLoadMore} disabled={isLoading} size="lg">
+          <Button onClick={handleLoadMore} disabled={isLoading} size="lg" variant="outline">
             {isLoading ? (
               <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
             ) : (

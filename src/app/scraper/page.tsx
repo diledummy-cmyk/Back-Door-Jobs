@@ -76,114 +76,115 @@ export default function ScraperPage() {
     if (keywords) {
       onSubmit({ keywords });
     } else {
-        // If no keywords, just set the sector and wait for user to enter keywords and submit
         form.setFocus('keywords');
     }
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="container flex flex-col gap-6 animate-fade-in">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+        <h1 className="flex items-center gap-2">
           <WandSparkles className="h-8 w-8 text-primary" />
           BackdoorNinja SEARCH UI
         </h1>
         <p className="text-muted-foreground">
-          🔴 GOVT or 🔵 PRIVATE? Pick a sector, then enter keywords to start digging.
+          🔴 GOVT or 🔵 PRIVATE? Pick one → I’ll dig 50+ hidden jobs in 10 sec.
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>1. Choose a Sector</CardTitle>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-            <button
-              onClick={() => handleSectorSelect('govt')}
-              className="group relative w-full rounded-lg p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-red-500 to-red-700 hover:shadow-2xl hover:-translate-y-1"
-            >
-              <h3 className="text-xl font-bold">GOVT JOBS</h3>
-              <p className="text-sm opacity-80 mt-1">FPSC • PPSC • NTS • PSUs • .gov.pk</p>
-            </button>
-            <button
-              onClick={() => handleSectorSelect('private')}
-              className="group relative w-full rounded-lg p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-blue-500 to-blue-700 hover:shadow-2xl hover:-translate-y-1"
-            >
-              <h3 className="text-xl font-bold">PRIVATE JOBS</h3>
-              <p className="text-sm opacity-80 mt-1">Banks • IT • Telecom • FMCG • .pk Firms</p>
-            </button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col sm:flex-row items-end gap-4">
-              <FormField
-                control={form.control}
-                name="keywords"
-                render={({ field }) => (
-                  <FormItem className="flex-1 w-full">
-                    <FormLabel>2. Enter Job Keywords</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input placeholder="e.g., 'data entry operator' or 'react developer'" {...field} className="pl-8" disabled={!selectedSector} />
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isLoading || !selectedSector} className="w-full sm:w-auto">
-                {isLoading ? (
-                  <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Bot className="mr-2 h-4 w-4" />
-                )}
-                Scrape Jobs
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button
+            onClick={() => handleSectorSelect('govt')}
+            className="group relative w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-red-600 to-red-800 hover:shadow-2xl hover:-translate-y-1.5 focus:outline-none focus:ring-4 focus:ring-accent"
+          >
+            <h3 className="text-xl font-bold">GOVT JOBS</h3>
+            <p className="text-sm opacity-80 mt-1">FPSC • PPSC • NTS • PSUs • .gov.pk</p>
+          </button>
+          <button
+            onClick={() => handleSectorSelect('private')}
+            className="group relative w-full rounded-xl p-6 text-left text-white transition-all duration-300 ease-in-out bg-gradient-to-br from-blue-700 to-blue-900 hover:shadow-2xl hover:-translate-y-1.5 focus:outline-none focus:ring-4 focus:ring-accent"
+          >
+            <h3 className="text-xl font-bold">PRIVATE JOBS</h3>
+            <p className="text-sm opacity-80 mt-1">Banks • IT • Telecom • FMCG • .pk Firms</p>
+          </button>
+        </div>
+      
+        <Card className="shadow-lg">
+            <CardContent className="p-6">
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col sm:flex-row items-end gap-4">
+                    <FormField
+                        control={form.control}
+                        name="keywords"
+                        render={({ field }) => (
+                        <FormItem className="flex-1 w-full">
+                            <FormLabel className="font-semibold">Job Keywords</FormLabel>
+                            <FormControl>
+                            <div className="relative">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                <Input placeholder="e.g., 'data entry operator' or 'react developer'" {...field} className="pl-10 h-12 text-base shadow-inner" disabled={!selectedSector} />
+                            </div>
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <Button type="submit" disabled={isLoading || !selectedSector} size="lg">
+                        {isLoading ? (
+                        <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                        <Bot className="mr-2 h-4 w-4" />
+                        )}
+                        Scrape Jobs
+                    </Button>
+                    </form>
+                </Form>
+            </CardContent>
+        </Card>
+      </div>
       
       {isLoading && (
-        <div className="flex items-center justify-center gap-2 text-muted-foreground py-8">
-            <LoaderCircle className="h-6 w-6 animate-spin"/>
-            <p className="text-lg">BackdoorNinja is digging for {selectedSector} jobs...</p>
+        <div className="flex items-center justify-center gap-4 text-muted-foreground py-12">
+            <LoaderCircle className="h-8 w-8 animate-spin text-primary"/>
+            <p className="text-xl">BackdoorNinja is digging for {selectedSector} jobs...</p>
         </div>
       )}
 
       {results && (
          <div className="space-y-6">
-            <Alert>
-                <Bot className="h-4 w-4" />
-                <AlertTitle>BackdoorNinja says:</AlertTitle>
+            <Alert className="bg-card shadow">
+                <Bot className="h-4 w-4 text-primary" />
+                <AlertTitle className="font-bold">BackdoorNinja says:</AlertTitle>
                 <AlertDescription>
                     {results.response}
-                    {results.matchTip && <span className="block mt-1">✨ {results.matchTip}</span>}
+                    {results.matchTip && <span className="block mt-1 font-semibold text-accent">✨ {results.matchTip}</span>}
                 </AlertDescription>
             </Alert>
             
             {results.jobs.length > 0 ? (
                 results.jobs.map((job, index) => (
-                <Card key={index}>
+                <Card key={index} className="transition-all duration-300 hover:border-accent hover:shadow-xl animate-fade-in" style={{animationDelay: `${index * 100}ms`}}>
                     <CardHeader>
-                        <div className="flex justify-between items-start">
+                        <div className="flex justify-between items-start gap-4">
                             <div>
-                                <CardTitle>{job.title}</CardTitle>
+                                <CardTitle className="text-xl">{job.title}</CardTitle>
                                 <CardDescription>{job.company} - {job.location}</CardDescription>
                             </div>
-                            <Badge variant={job.backdoorScore > 7 ? 'default' : 'secondary'}>
+                            <Badge variant={job.backdoorScore > 7 ? 'destructive' : 'secondary'} className="text-sm py-1 px-3">
                                 Backdoor Score: {job.backdoorScore}/10
                             </Badge>
                         </div>
                     </CardHeader>
                     <CardContent>
                         <p className="text-sm text-muted-foreground mb-4">{job.snippet}</p>
-                        {job.alert && <Badge variant="outline" className="mb-4">{job.alert}</Badge>}
-                         {job.estimatedSalary && <p className="text-sm font-semibold">Estimated Salary: {job.estimatedSalary}</p>}
+                        <div className="flex flex-wrap gap-2">
+                        {job.alert && <Badge variant="outline" className="border-accent text-accent">{job.alert}</Badge>}
+                         {job.estimatedSalary && <Badge variant="secondary">Est. Salary: {job.estimatedSalary}</Badge>}
+                        </div>
                     </CardContent>
                     <CardFooter className="flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-                        <Button asChild className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90">
+                        <Button asChild className="w-full sm:w-auto">
                             <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
                         </Button>
                         <Button variant="outline" className="w-full sm:w-auto">Auto-Apply with AI</Button>
@@ -191,9 +192,9 @@ export default function ScraperPage() {
                 </Card>
                 ))
             ) : (
-                <Card className="text-center py-12">
+                <Card className="text-center py-16 bg-card">
                     <CardContent>
-                    <h3 className="text-xl font-semibold">No Backdoor Jobs Found</h3>
+                    <h3 className="text-2xl font-bold">No Backdoor Jobs Found</h3>
                     <p className="text-muted-foreground mt-2">
                         Try refining your search keywords for the {selectedSector} sector.
                     </p>

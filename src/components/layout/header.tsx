@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { userProfileData } from '@/lib/data.tsx';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export function Header() {
   const router = useRouter();
@@ -26,15 +27,17 @@ export function Header() {
     const searchQuery = formData.get('search') as string;
     if (searchQuery.trim()) {
       router.push(`/scraper?q=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      router.push('/scraper');
     }
   };
 
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30">
+    <header className="flex h-20 items-center gap-4 border-b bg-card px-4 md:px-6 sticky top-0 z-30 shadow-sm">
       <SidebarTrigger className="md:hidden" />
       <div className="hidden items-center gap-2 md:flex">
         <Building className="h-6 w-6 text-primary" />
-        <h1 className="text-lg font-semibold tracking-tighter text-foreground">
+        <h1 className="text-xl font-bold tracking-tighter text-foreground">
           BackdoorJobs
         </h1>
       </div>
@@ -44,15 +47,16 @@ export function Header() {
           onSubmit={handleSearch}
         >
           <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="search"
               name="search"
-              placeholder="Search jobs with AI..."
-              className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px] bg-background"
+              placeholder="Search with BackdoorNinja..."
+              className="pl-10 h-12 text-base shadow-inner sm:w-[300px] md:w-[250px] lg:w-[400px] bg-background"
             />
           </div>
         </form>
+        <ThemeToggle />
         <Button variant="ghost" size="icon" className="rounded-full">
           <Bell className="h-5 w-5" />
           <span className="sr-only">Toggle notifications</span>
@@ -60,13 +64,13 @@ export function Header() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="rounded-full">
-              <Avatar className="h-8 w-8">
+              <Avatar className="h-9 w-9">
                 <AvatarImage src={userProfileData.avatarUrl} alt={userProfileData.name} />
                 <AvatarFallback>{userProfileData.name.charAt(0)}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
