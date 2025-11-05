@@ -192,7 +192,7 @@ export default function ScraperPage() {
             <button
               onClick={() => handleSectorSelect('govt')}
               className={cn(
-                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 border-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
                   selectedSector === 'govt' 
                     ? 'border-primary bg-primary/5' 
                     : 'border-border hover:border-primary/50'
@@ -204,7 +204,7 @@ export default function ScraperPage() {
             <button
               onClick={() => handleSectorSelect('private')}
               className={cn(
-                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 text-left border-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+                  "flex flex-col items-center justify-center gap-2 rounded-lg p-6 border-2 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
                   selectedSector === 'private'
                     ? 'border-primary bg-primary/5'
                     : 'border-border hover:border-primary/50'
