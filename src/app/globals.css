@@ -12,7 +12,7 @@
     --popover-foreground: 215 28% 17%;
     --primary: 209 100% 46%; /* #0072E9 - Brandeis Blue */
     --primary-foreground: 210 40% 98%;
-    --secondary: 0 72% 50%; /* #DC2626 */
+    --secondary: 224 82% 56%; /* #336AEA - Piki Blue */
     --secondary-foreground: 210 40% 98%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215 25% 45%;
@@ -26,7 +26,7 @@
     --radius: 0.75rem; /* 12px */
 
     --chart-1: 209 100% 46%;
-    --chart-2: 160 80% 39%;
+    --chart-2: 224 82% 56%;
     --chart-3: 0 72% 50%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
