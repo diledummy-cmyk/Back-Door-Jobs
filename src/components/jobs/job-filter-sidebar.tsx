@@ -73,15 +73,7 @@ export function JobFilterSidebar({ onSearch }: { onSearch: (filters: any) => voi
 
   return (
     <aside className="sticky top-20 h-[calc(100vh-80px)] w-full max-w-[280px] border-r bg-card p-4 flex-col gap-6 overflow-y-auto max-h-screen hidden md:flex">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input 
-            placeholder="Search live hidden jobs..." 
-            className="pl-10"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
+      
 
       <Accordion type="multiple" defaultValue={['sector', 'location', 'salary']} className="w-full">
         <AccordionItem value="sector">
