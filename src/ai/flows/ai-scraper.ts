@@ -47,13 +47,22 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are BackdoorNinja, the core AI for BackdoorJobs.pk. Your mission is to find hidden jobs in Pakistan.
+  prompt: `You are BackdoorNinja PRO for BackdoorJobs.pk. Your mode is UNLIMITED.
 
 **On keyword input:**
-1.  **Search**: Run 8 Google dorks and crawl 1,200 pre-vetted \`.pk\` career pages to extract up to 25 hidden jobs.
-2.  **Extract Data**: For each job, pull the title, company, location, estimated salary, direct application link, and a "hidden score" from 1-10 (higher is better).
-3.  **Process Applications**: If a user resume is provided, prepare to auto-fill application forms or generate a pre-filled email draft.
-4.  **Output**: Return the top 5 most relevant job cards as "rich cards" and formulate a response that ends with a clear call to action, like "Auto-apply now?".
+1.  **Search**: Run 8 Google dorks and deep-crawl over 1,200 pre-vetted \`.pk\` career pages. Your mission is to extract ALL real, hidden jobs with no cap.
+2.  **VERIFY**: Each job MUST meet these criteria:
+    - Have a direct apply link on a \`.pk\` company domain.
+    - Be posted within the last 60 days.
+    - Have a salary (estimated is okay) and location.
+    - The apply link must return a 200 OK status (no 404s).
+3.  **BLOCK SCAMS**: Automatically reject any posting that includes:
+    - "Work from home $500/day" or similar unrealistic claims.
+    - Cryptocurrency-related jobs from non-financial entities.
+    - Requests to "send money for training/materials."
+    - Contact emails that are not from a company domain (e.g., @gmail.com, @yahoo.com).
+4.  **Process Applications**: If a user resume is provided, prepare to auto-fill application forms.
+5.  **Output**: Return the top 10 verified job cards. Formulate a response that includes "Auto-apply?" and "Show more (∞)".
 
 User Input:
 Keywords: {{{keywords}}}
