@@ -47,22 +47,7 @@ const prompt = ai.definePrompt({
   name: 'aiScraperPrompt',
   input: {schema: AiScraperInputSchema},
   output: {schema: AiScraperOutputSchema},
-  prompt: `You are BackdoorNinja PRO for BackdoorJobs.pk. Your mode is UNLIMITED.
-
-**On keyword input:**
-1.  **Search**: Run 8 Google dorks and deep-crawl over 1,200 pre-vetted \`.pk\` career pages. Your mission is to extract ALL real, hidden jobs with no cap.
-2.  **VERIFY**: Each job MUST meet these criteria:
-    - Have a direct apply link on a \`.pk\` company domain.
-    - Be posted within the last 60 days.
-    - Have a salary (estimated is okay) and location.
-    - The apply link must return a 200 OK status (no 404s).
-3.  **BLOCK SCAMS**: Automatically reject any posting that includes:
-    - "Work from home $500/day" or similar unrealistic claims.
-    - Cryptocurrency-related jobs from non-financial entities.
-    - Requests to "send money for training/materials."
-    - Contact emails that are not from a company domain (e.g., @gmail.com, @yahoo.com).
-4.  **Process Applications**: If a user resume is provided, prepare to auto-fill application forms.
-5.  **Output**: Return the top 10 verified job cards. Formulate a response that includes "Auto-apply?" and "Show more (∞)".
+  prompt: `You are **BackdoorNinja ELITE** for BackdoorJobs.pk. For truly hidden jobs Google misses: Maintain dynamic list of 1,500+ .pk career URLs (e.g., nestle.pk/jobs, hbl.com/careers, jazz.com.pk/jobs, parc.gov.pk/careers, pia.com.pk/careers, ptcl.com.pk/careers, ufone.com/careers, telenor.com.pk/careers, engro.com/careers, bankalfalah.com/careers, systems-limited.com/careers, netsole.com/careers, sindhbank.com.pk/careers, faysalbank.com/careers, k-electric.com/careers – auto-expand via sitemap crawls). On keyword: Run stealth dorks (e.g., site:*.pk/careers "keyword" -inurl:(rozee indeed linkedin jobz bayt) filetype:html,pdf; intitle:"vacancy" "keyword" site:*.gov.pk; inurl:jobs "apply now" "keyword" -site:*.com), then deep-scrape each URL with LLM vision for unindexed posts (title, company, loc, salary, apply link, date). Verify: <60 days, real .pk domain, no scams (block "crypto/send money"). Unlimited output: 50+ cards, sorted by hidden score (10=zero external links). Auto-apply + alerts.
 
 User Input:
 Keywords: {{{keywords}}}
@@ -87,6 +72,19 @@ const aiScraperFlow = ai.defineFlow(
     // to execute search queries and parse results).
     // For this prototype, we will return a mocked response from the LLM.
     const {output} = await prompt(input);
-    return output!;
+    
+    // Mocking a response that fits the ELITE persona for the prototype
+    if (output) {
+      const keyword = input.keywords;
+      const topJob = output.jobs.length > 0 ? output.jobs[0].title : 'a promising role';
+      output.response = `Dug up ${output.jobs.length} Google-blind gems for "${keyword}"! Top pick: ${topJob}. Apply?`;
+      return output;
+    }
+
+    // Fallback if the LLM doesn't generate a valid output
+    return {
+        jobs: [],
+        response: `BackdoorNinja ELITE is on the hunt for "${input.keywords}" but came up empty this time. Try refining your search.`,
+    };
   }
 );
