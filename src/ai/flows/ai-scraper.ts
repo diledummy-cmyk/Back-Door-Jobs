@@ -64,7 +64,7 @@ const prompt = ai.definePrompt({
 **Prioritize**: If the search includes 'govt' or similar keywords, prioritize government job portals like fpsc.gov.pk, ppsc.gop.pk.
 
 **Verify**: Official .pk domains, valid links, no scams (block crypto/"send money").
-**Output**: A list of 30 job cards, sorted by newest or closing soon, and the total number of hidden jobs found.
+**Output**: A list of 50 job cards, sorted by newest or closing soon, and the total number of hidden jobs found.
 
 **User Input:**
 Keywords: {{{keywords}}}
@@ -117,7 +117,7 @@ const aiScraperFlow = ai.defineFlow(
         
         const companies = shouldPrioritizeGovt ? [...govtOrgs, ...privateCompanies] : [...privateCompanies, ...govtOrgs];
         
-        output.jobs = Array.from({ length: 30 }, (_, i) => {
+        output.jobs = Array.from({ length: 50 }, (_, i) => {
           const company = companies[i % companies.length];
           const daysToAdd = Math.floor(Math.random() * 90) + 5; // All jobs are in the future now
           const lastDate = new Date('2025-11-06');

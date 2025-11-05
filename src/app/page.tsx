@@ -41,19 +41,6 @@ export default function JobDiscoveryPage() {
   const [savedJobs, setSavedJobs] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
 
-  const handleSearch = async (query: string) => {
-      if (!query) return;
-      setIsLoading(true);
-      try {
-        const scraperResult = await aiScraper({ keywords: query });
-        setResults(scraperResult);
-      } catch (error) {
-        console.error('Scraping failed:', error);
-      } finally {
-        setIsLoading(false);
-      }
-  }
-
   const toggleSaveJob = (jobId: string) => {
     setSavedJobs(prev => {
         const newSaved = new Set(prev);
@@ -81,19 +68,16 @@ export default function JobDiscoveryPage() {
     fetchJobs();
   }, []);
 
-  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-  }
-
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleSearch(searchQuery);
-    }
-  }
-
-  const handleSearchClick = () => {
-    handleSearch(searchQuery);
-  }
+  const filteredJobs = results?.jobs.filter(job => {
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      job.title.toLowerCase().includes(query) ||
+      job.company.toLowerCase().includes(query) ||
+      job.location.toLowerCase().includes(query) ||
+      job.snippet.toLowerCase().includes(query)
+    );
+  }) || [];
 
   return (
     <div className="container mx-auto">
@@ -109,13 +93,12 @@ export default function JobDiscoveryPage() {
        <div className="flex w-full max-w-lg items-center space-x-2 mx-auto mb-6">
             <Input
                 type="search"
-                placeholder="e.g., 'React Developer in Lahore'"
+                placeholder="Search displayed jobs..."
                 className="h-12 text-base"
                 value={searchQuery}
-                onChange={handleSearchInputChange}
-                onKeyDown={handleSearchKeyDown}
+                onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <Button type="submit" size="lg" onClick={handleSearchClick}>
+            <Button type="submit" size="lg" onClick={() => {}}>
                 <Search className="mr-2 h-5 w-5" /> Search
             </Button>
         </div>
@@ -128,7 +111,7 @@ export default function JobDiscoveryPage() {
         <div className="space-y-12">
             <section>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {results.jobs.map((job, index) => {
+                    {filteredJobs.map((job, index) => {
                         const daysUntilExpiry = job.lastDate ? getDaysUntilExpiry(job.lastDate) : Infinity;
                         const isSaved = savedJobs.has(job.title + job.company); // Use a unique identifier
 
@@ -186,12 +169,12 @@ export default function JobDiscoveryPage() {
                     })}
                 </div>
             </section>
-             {results.jobs.length === 0 && !isLoading && (
+             {filteredJobs.length === 0 && !isLoading && (
                 <Card className="text-center py-12 col-span-full">
                     <CardContent>
                         <h3 className="text-xl font-semibold">No Jobs Found</h3>
                         <p className="text-muted-foreground mt-2">
-                           Our curators are on the hunt! Check back soon for authentic job listings.
+                           {searchQuery ? `No jobs match your search for "${searchQuery}".` : "Our curators are on the hunt! Check back soon for authentic job listings."}
                         </p>
                     </CardContent>
                 </Card>
