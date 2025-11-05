@@ -206,7 +206,8 @@
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ]
   },
   "firestore": {
@@ -283,3 +284,4 @@
     "reasoning": "The Firestore data structure is designed to support the 'HiddenJobs.pk' platform, focusing on job aggregation and matching for the Pakistani market. The structure emphasizes security, scalability, and debuggability by adhering to the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity.\n\n**Authorization Independence:**\n\n*   `UserProfile`: User profiles are stored under `/users/{userId}/profile`. Access is restricted to the authenticated user. The profile document itself does not contain authorization data; instead, access is derived directly from the path (user ID). This eliminates the need for `get()` calls in security rules, ensuring atomic operations and easier debugging.\n\n**Structural Segregation:**\n\n*   User-specific data (`UserProfile`, `JobApplication`) is stored under the `/users/{userId}` path. This segregation ensures that security rules for user-owned data are isolated and straightforward.\n*   Global data (`Job`, `Company`) is stored in root-level collections. This segregation enables different security rules for globally accessible and user-specific data.\n\n**Access Modeling:**\n\n*   **Private Data (UserProfile):** Path-based ownership is used (`/users/{userId}/profile`) to ensure that only the authenticated user can access their own profile.\n*   **Hierarchical Paths for User-Owned Data (JobApplication):** Job applications are stored under `/users/{userId}/jobApplications/{jobApplicationId}`. This continues the hierarchical path structure, securing access to job applications based on user ownership.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure enables secure `list` operations. For instance, a user can list their own job applications under `/users/{userId}/jobApplications` without exposing other users' data. Job listing is a global operation which is implemented by the application server; job documents themselves do not store authorization data."
   }
 }
+    

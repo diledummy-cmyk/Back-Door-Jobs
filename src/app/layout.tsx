@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'BackdoorJobs - Find Hidden Jobs in Pakistan',
@@ -28,12 +29,16 @@ export default function RootLayout({
           defaultTheme="system"
           enableSystem
         >
-          <AppLayout>
-            {children}
-          </AppLayout>
-          <Toaster />
+          <FirebaseClientProvider>
+            <AppLayout>
+              {children}
+            </AppLayout>
+            <Toaster />
+          </FirebaseClientProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
+
+    
