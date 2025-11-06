@@ -20,8 +20,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['Poppins', 'sans-serif'],
-        headline: ['Poppins', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+        headline: ['Inter', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
@@ -42,6 +42,10 @@ export default {
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
+        },
+        success: {
+          DEFAULT: 'hsl(var(--success))',
+          foreground: 'hsl(var(--success-foreground))',
         },
         muted: {
           DEFAULT: 'hsl(var(--muted))',
@@ -97,6 +101,18 @@ export default {
           '25%': { transform: 'translate(40px, -60px) scale(1.1)' },
           '50%': { transform: 'translate(-30px, 50px) scale(0.9)' },
           '75%': { transform: 'translate(50px, -20px) scale(1.05)' },
+        },
+        'float': {
+          '0%': { transform: 'translateY(100vh) rotate(0deg)' },
+          '100%': { transform: 'translateY(-100px) rotate(360deg)' },
+        },
+        'stagger-fade': {
+          'from': { opacity: '0', transform: 'translateY(20px)' },
+          'to': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'pulse-red': {
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(220, 38, 38, 0.7)' },
+          '50%': { boxShadow: '0 0 0 10px rgba(220, 38, 38, 0)' },
         }
       },
       animation: {
@@ -104,6 +120,9 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 0.5s ease-out forwards',
         'bubble': 'bubble 30s ease-in-out infinite',
+        'float': 'float 20s infinite linear',
+        'stagger-fade': 'stagger-fade 0.6s ease-out forwards',
+        'pulse-red': 'pulse-red 2s infinite',
       },
     },
   },

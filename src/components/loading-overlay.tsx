@@ -23,7 +23,7 @@ export function LoadingOverlay() {
           <div className="cyber-particle"></div>
         </div>
       </div>
-      <div className="loader-text">Unlocking Hidden Jobs...</div>
+      <div className="loader-text font-bold text-xl">Discovering Pakistan's Hidden Opportunities...</div>
     </div>
   );
 }
