@@ -125,7 +125,7 @@ const aiScraperFlow = ai.defineFlow(
             companies = privateCompanies;
         }
 
-        output.jobs = Array.from({ length: 100 }, (_, i) => {
+        output.jobs = Array.from({ length: 200 }, (_, i) => {
           const companyIndex = i % companies.length;
           const company = companies[companyIndex];
           const daysToAdd = Math.floor(Math.random() * 90) + 5;
