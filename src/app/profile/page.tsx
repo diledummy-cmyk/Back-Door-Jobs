@@ -2,6 +2,16 @@
 
 import { useState, useCallback } from 'react';
 import { Upload, User, FileText, Brain, MapPin, Calendar, Briefcase, Star, Eye, Filter } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
+
 
 type UserProfile = {
   name: string;
@@ -56,10 +66,10 @@ const MOCK_JOB_MATCHES: JobMatch[] = [
 ];
 
 const PLATFORMS = [
-  { name: 'PPSC', color: '#10B981', fullName: 'Punjab Public Service Commission' },
-  { name: 'FPSC', color: '#3B82F6', fullName: 'Federal Public Service Commission' },
-  { name: 'NTS', color: '#8B5CF6', fullName: 'National Testing Service' },
-  { name: 'NJP', color: '#F59E0B', fullName: 'National Job Portal' }
+  { name: 'PPSC', color: 'bg-green-500', fullName: 'Punjab Public Service Commission' },
+  { name: 'FPSC', color: 'bg-blue-500', fullName: 'Federal Public Service Commission' },
+  { name: 'NTS', color: 'bg-purple-500', fullName: 'National Testing Service' },
+  { name: 'NJP', color: 'bg-yellow-500', fullName: 'National Job Portal' }
 ];
 
 export default function ProfileBuilderPage() {
@@ -78,9 +88,10 @@ export default function ProfileBuilderPage() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [jobMatches, setJobMatches] = useState<JobMatch[]>([]);
   const [selectedPlatform, setSelectedPlatform] = useState<string>('All');
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  
 
   const handleFileUpload = useCallback((file: File) => {
     setResumeFile(file);
@@ -115,401 +126,171 @@ export default function ProfileBuilderPage() {
       handleFileUpload(file);
     }
   }, [handleFileUpload]);
-
-  const filteredMatches = selectedPlatform === 'All' 
-    ? jobMatches 
+  
+  const filteredMatches = selectedPlatform === 'All'
+    ? jobMatches
     : jobMatches.filter(job => job.platform === selectedPlatform);
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #1D4ED8 100%)' }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
-        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-          <h1 style={{
-            fontSize: '3rem',
-            fontWeight: '900',
-            color: '#F8FAFC',
-            textShadow: '0 0 30px #3B82F6',
-            marginBottom: '1rem'
-          }}>
-            Profile Builder & AI Resume Matcher
+    <div className="bg-slate-900 text-slate-50 min-h-screen p-4 sm:p-6 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        <header className="text-center mb-12">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-2">
+            Profile & AI Matcher
           </h1>
-          <p style={{ color: '#93C5FD', fontSize: '1.2rem' }}>
-            Build your profile, upload resume, and get AI-matched with jobs from PPSC, FPSC, NTS & more
+          <p className="text-lg text-slate-400 max-w-2xl mx-auto">
+            Build your profile, upload a resume, and get AI-matched with jobs from PPSC, FPSC, NTS & more.
           </p>
-        </div>
+        </header>
 
-        <div style={{
-          display: 'flex',
-          justifyContent: 'center',
-          marginBottom: '2rem',
-          background: 'rgba(255, 255, 255, 0.08)',
-          backdropFilter: 'blur(16px)',
-          borderRadius: '16px',
-          padding: '0.5rem'
-        }}>
-          {[
-            { key: 'profile', label: 'Profile', icon: User },
-            { key: 'resume', label: 'Resume Upload', icon: Upload },
-            { key: 'matches', label: 'AI Job Matches', icon: Brain }
-          ].map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              onClick={() => setActiveTab(key as any)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '1rem 2rem',
-                borderRadius: '12px',
-                border: 'none',
-                background: activeTab === key ? 'linear-gradient(135deg, #3B82F6, #60A5FA)' : 'transparent',
-                color: activeTab === key ? 'white' : '#93C5FD',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease'
-              }}
-            >
-              <Icon size={20} />
-              {label}
-            </button>
-          ))}
-        </div>
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
+          <TabsList className="grid w-full grid-cols-3 max-w-2xl mx-auto bg-slate-800/60 p-2 rounded-xl">
+            <TabsTrigger value="profile" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+              <User className="mr-2 h-4 w-4" /> Profile
+            </TabsTrigger>
+            <TabsTrigger value="resume" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+              <Upload className="mr-2 h-4 w-4" /> Resume
+            </TabsTrigger>
+            <TabsTrigger value="matches" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
+              <Brain className="mr-2 h-4 w-4" /> AI Matches
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="profile" className="mt-8">
+            <Card className="bg-slate-800/40 border-slate-700">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><User /> Personal Information</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div><Label htmlFor="name">Full Name</Label><Input id="name" type="text" className="bg-slate-700/50 border-slate-600"/></div>
+                  <div><Label htmlFor="cnic">CNIC</Label><Input id="cnic" type="text" className="bg-slate-700/50 border-slate-600"/></div>
+                  <div><Label htmlFor="email">Email</Label><Input id="email" type="email" className="bg-slate-700/50 border-slate-600"/></div>
+                  <div><Label htmlFor="phone">Phone</Label><Input id="phone" type="tel" className="bg-slate-700/50 border-slate-600"/></div>
+                  <div className="md:col-span-2"><Label htmlFor="address">Address</Label><Input id="address" type="text" className="bg-slate-700/50 border-slate-600"/></div>
+                  <div className="md:col-span-2"><Label htmlFor="education">Education</Label><Textarea id="education" className="bg-slate-700/50 border-slate-600"/></div>
+                  <div className="md:col-span-2"><Label htmlFor="experience">Experience</Label><Textarea id="experience" className="bg-slate-700/50 border-slate-600"/></div>
+                  <div className="md:col-span-2 flex justify-end"><Button>Save Profile</Button></div>
+                </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        {activeTab === 'profile' && (
-          <div style={{
-            background: 'rgba(255, 255, 255, 0.08)',
-            backdropFilter: 'blur(16px)',
-            borderRadius: '20px',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
-            padding: '2rem'
-          }}>
-            <h2 style={{ color: '#F8FAFC', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <User size={24} />
-              Personal Information
-            </h2>
-            
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
-              {[
-                { key: 'name', label: 'Full Name', type: 'text' },
-                { key: 'cnic', label: 'CNIC', type: 'text' },
-                { key: 'email', label: 'Email', type: 'email' },
-                { key: 'phone', label: 'Phone Number', type: 'tel' },
-                { key: 'address', label: 'Address', type: 'text' },
-                { key: 'education', label: 'Education', type: 'text' },
-                { key: 'experience', label: 'Work Experience', type: 'textarea' }
-              ].map(({ key, label, type }) => (
-                <div key={key}>
-                  <label style={{ color: '#93C5FD', marginBottom: '0.5rem', display: 'block', fontWeight: '600' }}>
-                    {label}
-                  </label>
-                  {type === 'textarea' ? (
-                    <textarea
-                      value={profile[key as keyof UserProfile] as string}
-                      onChange={(e) => setProfile(prev => ({ ...prev, [key]: e.target.value }))}
-                      rows={4}
-                      style={{
-                        width: '100%',
-                        padding: '1rem',
-                        borderRadius: '12px',
-                        border: '1px solid rgba(59, 130, 246, 0.3)',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        color: '#F8FAFC',
-                        fontSize: '1rem',
-                        resize: 'vertical'
-                      }}
-                    />
-                  ) : (
-                    <input
-                      type={type}
-                      value={profile[key as keyof UserProfile] as string}
-                      onChange={(e) => setProfile(prev => ({ ...prev, [key]: e.target.value }))}
-                      style={{
-                        width: '100%',
-                        padding: '1rem',
-                        borderRadius: '12px',
-                        border: '1px solid rgba(59, 130, 246, 0.3)',
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        color: '#F8FAFC',
-                        fontSize: '1rem'
-                      }}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div style={{ marginTop: '2rem', textAlign: 'center' }}>
-              <button
-                className="glassmorphic-btn"
-                style={{ padding: '1rem 2rem', fontSize: '1.1rem' }}
-              >
-                Save Profile
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'resume' && (
-          <div style={{
-            background: 'rgba(255, 255, 255, 0.08)',
-            backdropFilter: 'blur(16px)',
-            borderRadius: '20px',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
-            padding: '2rem'
-          }}>
-            <h2 style={{ color: '#F8FAFC', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <FileText size={24} />
-              Resume Upload & AI Analysis
-            </h2>
-
-            <div
-              onDrop={handleDrop}
-              onDragOver={(e) => e.preventDefault()}
-              style={{
-                border: '2px dashed rgba(59, 130, 246, 0.5)',
-                borderRadius: '16px',
-                padding: '3rem',
-                textAlign: 'center',
-                marginBottom: '2rem',
-                background: resumeFile ? 'rgba(16, 185, 129, 0.1)' : 'rgba(59, 130, 246, 0.05)',
-                transition: 'all 0.3s ease'
-              }}
-            >
-              {resumeFile ? (
-                <div>
-                  <FileText size={48} style={{ color: '#60A5FA', marginBottom: '1rem' }} />
-                  <h3 style={{ color: '#F8FAFC', marginBottom: '0.5rem' }}>{resumeFile.name}</h3>
-                  <p style={{ color: '#93C5FD' }}>File uploaded successfully!</p>
-                  {isUploading && (
-                    <div style={{ marginTop: '1rem' }}>
-                      <div style={{
-                        width: '100%',
-                        height: '8px',
-                        background: 'rgba(59, 130, 246, 0.2)',
-                        borderRadius: '4px',
-                        overflow: 'hidden'
-                      }}>
-                        <div style={{
-                          width: `${uploadProgress}%`,
-                          height: '100%',
-                          background: 'linear-gradient(90deg, #3B82F6, #60A5FA)',
-                          transition: 'width 0.3s ease'
-                        }} />
-                      </div>
-                      <p style={{ color: '#60A5FA', marginTop: '0.5rem' }}>{uploadProgress}% uploaded</p>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div>
-                  <Upload size={48} style={{ color: '#60A5FA', marginBottom: '1rem' }} />
-                  <h3 style={{ color: '#F8FAFC', marginBottom: '0.5rem' }}>Drop your resume here</h3>
-                  <p style={{ color: '#93C5FD', marginBottom: '1rem' }}>
-                    Supports PDF, DOCX, and TXT files
-                  </p>
-                  <input
-                    type="file"
-                    accept=".pdf,.docx,.txt"
-                    onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0])}
-                    style={{ display: 'none' }}
-                    id="resume-upload"
-                  />
-                  <label
-                    htmlFor="resume-upload"
-                    className="glassmorphic-btn"
-                    style={{ cursor: 'pointer', display: 'inline-block', padding: '1rem 2rem' }}
-                  >
-                    Choose File
-                  </label>
-                </div>
-              )}
-            </div>
-
-            {isAnalyzing && (
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <div className="infinity-loader" style={{ margin: '0 auto 1rem' }}>
-                  <div className="infinity-segment"></div>
-                  <div className="infinity-segment"></div>
-                  <div className="infinity-segment"></div>
-                </div>
-                <p style={{ color: '#60A5FA', fontSize: '1.1rem' }}>
-                  AI is analyzing your resume and matching with jobs...
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'matches' && (
-          <div>
-            <div style={{
-              background: 'rgba(255, 255, 255, 0.08)',
-              backdropFilter: 'blur(16px)',
-              borderRadius: '16px',
-              padding: '1.5rem',
-              marginBottom: '2rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '1rem',
-              flexWrap: 'wrap'
-            }}>
-              <Filter size={20} style={{ color: '#60A5FA' }} />
-              <span style={{ color: '#93C5FD', fontWeight: '600' }}>Filter by Platform:</span>
-              <select
-                value={selectedPlatform}
-                onChange={(e) => setSelectedPlatform(e.target.value)}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: '8px',
-                  border: '1px solid rgba(59, 130, 246, 0.3)',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  color: '#F8FAFC'
-                }}
-              >
-                <option value="All">All Platforms</option>
-                {PLATFORMS.map(platform => (
-                  <option key={platform.name} value={platform.name}>
-                    {platform.fullName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div style={{
-              background: 'rgba(255, 255, 255, 0.08)',
-              backdropFilter: 'blur(16px)',
-              borderRadius: '20px',
-              border: '1px solid rgba(59, 130, 246, 0.3)',
-              padding: '2rem'
-            }}>
-              <h2 style={{ color: '#F8FAFC', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Brain size={24} />
-                AI Job Matches ({filteredMatches.length} found)
-              </h2>
-
-              <div style={{ display: 'grid', gap: '1.5rem' }}>
-                {filteredMatches.map((job) => {
-                  const platform = PLATFORMS.find(p => p.name === job.platform);
-                  return (
-                    <div
-                      key={job.id}
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.05)',
-                        border: '1px solid rgba(59, 130, 246, 0.2)',
-                        borderRadius: '16px',
-                        padding: '1.5rem',
-                        transition: 'all 0.3s ease'
-                      }}
-                      className="cosmic-glass-card"
+          <TabsContent value="resume" className="mt-8">
+             <Card className="bg-slate-800/40 border-slate-700">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><FileText /> Resume Upload & AI Analysis</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div 
+                      onDrop={handleDrop} 
+                      onDragOver={(e) => e.preventDefault()}
+                      className={cn("border-2 border-dashed border-slate-600 rounded-lg p-8 text-center transition-colors duration-300", resumeFile ? "bg-green-500/10 border-green-500" : "hover:bg-slate-700/50 hover:border-blue-500")}
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
-                        <div style={{ flex: 1 }}>
-                          <h3 style={{ color: '#F8FAFC', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
-                            {job.title}
-                          </h3>
-                          <p style={{ color: '#93C5FD', marginBottom: '0.5rem' }}>
-                            {job.organization} • {job.department}
-                          </p>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#60A5FA' }}>
-                              <MapPin size={16} />
-                              {job.location}
+                        <input
+                            type="file"
+                            accept=".pdf,.docx,.txt"
+                            onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0])}
+                            className="hidden"
+                            id="resume-upload"
+                        />
+                        {resumeFile ? (
+                           <div>
+                                <FileText className="mx-auto h-12 w-12 text-green-400 mb-4" />
+                                <p className="font-semibold text-lg">{resumeFile.name}</p>
+                                {isUploading && (
+                                    <div className="mt-4">
+                                        <Progress value={uploadProgress} className="w-full" />
+                                        <p className="text-sm text-slate-400 mt-2">{uploadProgress}% Uploaded</p>
+                                    </div>
+                                )}
+                           </div>
+                        ) : (
+                            <div>
+                                <Upload className="mx-auto h-12 w-12 text-slate-400 mb-4" />
+                                <Label htmlFor="resume-upload" className="font-semibold text-blue-400 cursor-pointer">
+                                Choose a file
+                                </Label>
+                                <p className="text-slate-500 text-sm mt-1">or drag and drop</p>
+                                <p className="text-xs text-slate-500 mt-2">PDF, DOCX, or TXT up to 5MB</p>
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#93C5FD' }}>
-                              <Calendar size={16} />
-                              Deadline: {new Date(job.deadline).toLocaleDateString()}
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'end', gap: '1rem' }}>
-                          <div style={{
-                            background: platform?.color,
-                            color: 'white',
-                            padding: '0.5rem 1rem',
-                            borderRadius: '12px',
-                            fontSize: '0.9rem',
-                            fontWeight: '600'
-                          }}>
-                            {job.platform}
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <Star size={16} style={{ color: '#F59E0B' }} />
-                            <span style={{ color: '#F8FAFC', fontWeight: '600' }}>
-                              {job.matchScore}% Match
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div style={{ marginBottom: '1rem' }}>
-                        <h4 style={{ color: '#93C5FD', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                          Requirements:
-                        </h4>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                          {job.requirements.map((req, index) => (
-                            <span
-                              key={index}
-                              style={{
-                                background: 'rgba(59, 130, 246, 0.2)',
-                                color: '#60A5FA',
-                                padding: '0.25rem 0.75rem',
-                                borderRadius: '12px',
-                                fontSize: '0.8rem'
-                              }}
-                            >
-                              {req}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: '1rem' }}>
-                        <a
-                          href={job.applyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="apply-btn"
-                          style={{
-                            flex: 1,
-                            textAlign: 'center',
-                            textDecoration: 'none',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '0.5rem'
-                          }}
-                        >
-                          <Briefcase size={16} />
-                          Apply Now
-                        </a>
-                        <button
-                          className="glassmorphic-btn"
-                          style={{ padding: '0.75rem 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-                        >
-                          <Eye size={16} />
-                          View Details
-                        </button>
-                      </div>
+                        )}
                     </div>
-                  );
-                })}
-              </div>
-
-              {filteredMatches.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '3rem' }}>
-                  <Brain size={48} style={{ color: '#60A5FA', marginBottom: '1rem' }} />
-                  <h3 style={{ color: '#F8FAFC', marginBottom: '0.5rem' }}>
-                    No matches found
-                  </h3>
-                  <p style={{ color: '#93C5FD' }}>
-                    Upload your resume to get AI-powered job matches
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+                     {isAnalyzing && (
+                        <div className="text-center p-6">
+                            <p className="text-blue-400 text-lg animate-pulse">AI is analyzing your resume...</p>
+                        </div>
+                    )}
+                </CardContent>
+             </Card>
+          </TabsContent>
+          
+          <TabsContent value="matches" className="mt-8">
+            <Card className="bg-slate-800/40 border-slate-700">
+                <CardHeader>
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                      <CardTitle className="flex items-center gap-2"><Brain /> AI Job Matches ({filteredMatches.length} found)</CardTitle>
+                      <Select value={selectedPlatform} onValueChange={setSelectedPlatform}>
+                          <SelectTrigger className="w-full sm:w-[240px] bg-slate-700/50 border-slate-600">
+                              <SelectValue placeholder="Filter by platform" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                              <SelectItem value="All">All Platforms</SelectItem>
+                              {PLATFORMS.map(p => <SelectItem key={p.name} value={p.name}>{p.fullName}</SelectItem>)}
+                          </SelectContent>
+                      </Select>
+                    </div>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {filteredMatches.length > 0 ? (
+                    filteredMatches.map(job => {
+                      const platform = PLATFORMS.find(p => p.name === job.platform);
+                      return (
+                        <Card key={job.id} className="bg-slate-900/50 border-slate-700 hover:border-blue-500 transition-colors">
+                          <CardHeader>
+                              <div className="flex justify-between items-start gap-2">
+                                <div>
+                                  <CardTitle>{job.title}</CardTitle>
+                                  <CardDescription className="text-slate-400">{job.organization} • {job.department}</CardDescription>
+                                </div>
+                                <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                                   {platform && <div className={cn("text-xs font-bold px-2 py-1 rounded-full text-white", platform.color)}>{job.platform}</div>}
+                                   <div className="flex items-center gap-1.5 text-yellow-400 font-semibold">
+                                       <Star className="h-4 w-4"/> {job.matchScore}% Match
+                                   </div>
+                                </div>
+                              </div>
+                          </CardHeader>
+                          <CardContent className="space-y-4">
+                              <div className="flex items-center gap-4 text-sm text-slate-400">
+                                <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4"/> {job.location}</span>
+                                <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4"/> Deadline: {new Date(job.deadline).toLocaleDateString()}</span>
+                              </div>
+                              <div>
+                                  <h4 className="text-sm font-semibold text-slate-300 mb-2">Requirements:</h4>
+                                  <div className="flex flex-wrap gap-2">
+                                      {job.requirements.map((req, i) => <div key={i} className="text-xs bg-blue-900/50 text-blue-300 px-2 py-1 rounded-md">{req}</div>)}
+                                  </div>
+                              </div>
+                          </CardContent>
+                          <CardContent className="flex gap-2 pt-0">
+                              <Button asChild className="flex-1"><a href={job.applyUrl} target="_blank" rel="noopener noreferrer"><Briefcase className="mr-2 h-4 w-4"/> Apply Now</a></Button>
+                              <Button variant="outline" className="bg-transparent border-slate-600 hover:bg-slate-700"><Eye className="mr-2 h-4 w-4"/> View Details</Button>
+                          </CardContent>
+                        </Card>
+                      )
+                    })
+                  ) : (
+                    <div className="text-center py-16">
+                        <Brain className="mx-auto h-16 w-16 text-slate-500" />
+                        <h3 className="mt-4 text-xl font-semibold">No Matches Found</h3>
+                        <p className="mt-2 text-slate-400">Upload your resume to get AI-powered job matches.</p>
+                    </div>
+                  )}
+                </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
