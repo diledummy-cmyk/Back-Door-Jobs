@@ -148,6 +148,34 @@ export default function JobDiscoveryPage() {
             </Button>
         </div>
 
+        <div className="flex flex-wrap justify-center gap-4 mb-8">
+            <RadioGroup value={sectorFilter} onValueChange={setSectorFilter} className="flex items-center gap-4">
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="all" id="r-all" />
+                    <Label htmlFor="r-all">All</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="govt" id="r-govt" />
+                    <Label htmlFor="r-govt">Government</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="private" id="r-private" />
+                    <Label htmlFor="r-private">Private</Label>
+                </div>
+            </RadioGroup>
+            <Select value={sortOption} onValueChange={setSortOption}>
+                <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Sort by..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="date">Sort by Date</SelectItem>
+                    <SelectItem value="salary-desc">Salary: High to Low</SelectItem>
+                    <SelectItem value="salary-asc">Salary: Low to High</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+
+
       <p className="text-muted-foreground mb-6 text-center">
         A live, curated feed of jobs from reputable Pakistani companies. For powerful filtering, use our <Link href="/advanced-search" className="text-primary underline">Advanced Search</Link>.
       </p>
