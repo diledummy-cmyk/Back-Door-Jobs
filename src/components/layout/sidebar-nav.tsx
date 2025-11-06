@@ -27,8 +27,10 @@ export function HorizontalNav() {
         key={link.href + link.label}
         href={link.href}
         className={cn(
-            "text-sm font-medium transition-colors hover:text-primary",
-            pathname === link.href ? "text-primary" : "text-muted-foreground"
+            "text-sm font-semibold transition-all px-3 py-2 rounded-lg",
+            pathname === link.href 
+              ? "text-blue-600 bg-blue-50" 
+              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
         )}
         >
         {link.label}

@@ -31,12 +31,12 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-20 items-center gap-4 glass-card border-0 px-4 md:px-6 sticky top-0 z-50 backdrop-blur-xl bg-white/80 dark:bg-gray-900/80 transition-all duration-300 hover:bg-white/90 dark:hover:bg-gray-900/90">
+    <header className="flex h-20 items-center gap-4 px-4 md:px-6 sticky top-0 z-50 backdrop-blur-xl bg-white/95 transition-all duration-300 shadow-sm" style={{ borderBottom: '1px solid #E2E8F0' }}>
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center shadow-md">
           <Building className="h-6 w-6 text-white" />
         </div>
-        <Link href="/" className="text-2xl font-black bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:scale-105 transition-transform">
+        <Link href="/" className="text-2xl font-black text-gray-800 hover:text-blue-600 transition-colors">
           BackDoorJobs.pk
         </Link>
       </div>
