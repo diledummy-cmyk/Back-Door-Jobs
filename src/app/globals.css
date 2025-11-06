@@ -17,7 +17,7 @@
   }
   
   * {
-    cursor: none;
+    cursor: auto;
   }
   
   body {
@@ -46,18 +46,7 @@
     z-index: 1;
   }
   
-  .cosmic-cursor {
-    position: fixed;
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--electric-blue);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    mix-blend-mode: difference;
-    transition: transform 0.1s ease;
-    box-shadow: 0 0 20px var(--electric-blue);
-  }
+
 }
 
 @keyframes cosmicFlow {

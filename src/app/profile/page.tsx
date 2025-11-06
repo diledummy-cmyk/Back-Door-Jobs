@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Upload, User, FileText, Brain, MapPin, Calendar, Briefcase, Star, Download, Eye, Filter } from 'lucide-react';
+import { Upload, User, FileText, Brain, MapPin, Calendar, Briefcase, Star, Eye, Filter } from 'lucide-react';
 
 type UserProfile = {
   name: string;
@@ -52,30 +52,6 @@ const MOCK_JOB_MATCHES: JobMatch[] = [
     matchScore: 88,
     requirements: ['Intermediate', 'Computer skills', 'Typing speed 40 WPM'],
     applyUrl: 'https://fpsc.gov.pk/apply/comp-op-2024'
-  },
-  {
-    id: '3',
-    title: 'Data Entry Operator',
-    department: 'Health',
-    organization: 'National Testing Service',
-    platform: 'NTS',
-    location: 'Karachi',
-    deadline: '2025-12-01',
-    matchScore: 82,
-    requirements: ['Matric', 'MS Office', 'Data entry experience'],
-    applyUrl: 'https://nts.org.pk/apply/data-entry-2024'
-  },
-  {
-    id: '4',
-    title: 'Software Engineer',
-    department: 'Technology',
-    organization: 'National Job Portal',
-    platform: 'NJP',
-    location: 'Multiple Cities',
-    deadline: '2025-12-10',
-    matchScore: 91,
-    requirements: ['BS Computer Science', 'Programming skills', '2+ years experience'],
-    applyUrl: 'https://njp.gov.pk/apply/software-eng-2024'
   }
 ];
 
@@ -83,8 +59,7 @@ const PLATFORMS = [
   { name: 'PPSC', color: '#10B981', fullName: 'Punjab Public Service Commission' },
   { name: 'FPSC', color: '#3B82F6', fullName: 'Federal Public Service Commission' },
   { name: 'NTS', color: '#8B5CF6', fullName: 'National Testing Service' },
-  { name: 'NJP', color: '#F59E0B', fullName: 'National Job Portal' },
-  { name: 'JobPortal', color: '#EF4444', fullName: 'Job Portal Pakistan' }
+  { name: 'NJP', color: '#F59E0B', fullName: 'National Job Portal' }
 ];
 
 export default function ProfileBuilderPage() {
@@ -112,13 +87,11 @@ export default function ProfileBuilderPage() {
     setIsUploading(true);
     setUploadProgress(0);
 
-    // Simulate upload progress
     const interval = setInterval(() => {
       setUploadProgress(prev => {
         if (prev >= 100) {
           clearInterval(interval);
           setIsUploading(false);
-          // Simulate AI parsing
           setTimeout(() => {
             setIsAnalyzing(true);
             setTimeout(() => {
@@ -148,25 +121,23 @@ export default function ProfileBuilderPage() {
     : jobMatches.filter(job => job.platform === selectedPlatform);
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, var(--cosmic-midnight) 0%, var(--cosmic-deep) 50%, var(--deep-blue) 100%)' }}>
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #1D4ED8 100%)' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
-        {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
           <h1 style={{
             fontSize: '3rem',
             fontWeight: '900',
-            color: 'var(--pure-white)',
-            textShadow: '0 0 30px var(--electric-blue)',
+            color: '#F8FAFC',
+            textShadow: '0 0 30px #3B82F6',
             marginBottom: '1rem'
           }}>
             Profile Builder & AI Resume Matcher
           </h1>
-          <p style={{ color: 'var(--light-glow)', fontSize: '1.2rem' }}>
+          <p style={{ color: '#93C5FD', fontSize: '1.2rem' }}>
             Build your profile, upload resume, and get AI-matched with jobs from PPSC, FPSC, NTS & more
           </p>
         </div>
 
-        {/* Tab Navigation */}
         <div style={{
           display: 'flex',
           justifyContent: 'center',
@@ -191,8 +162,8 @@ export default function ProfileBuilderPage() {
                 padding: '1rem 2rem',
                 borderRadius: '12px',
                 border: 'none',
-                background: activeTab === key ? 'linear-gradient(135deg, var(--electric-blue), var(--sky-glow))' : 'transparent',
-                color: activeTab === key ? 'white' : 'var(--light-glow)',
+                background: activeTab === key ? 'linear-gradient(135deg, #3B82F6, #60A5FA)' : 'transparent',
+                color: activeTab === key ? 'white' : '#93C5FD',
                 fontWeight: '600',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease'
@@ -204,7 +175,6 @@ export default function ProfileBuilderPage() {
           ))}
         </div>
 
-        {/* Profile Section */}
         {activeTab === 'profile' && (
           <div style={{
             background: 'rgba(255, 255, 255, 0.08)',
@@ -213,7 +183,7 @@ export default function ProfileBuilderPage() {
             border: '1px solid rgba(59, 130, 246, 0.3)',
             padding: '2rem'
           }}>
-            <h2 style={{ color: 'var(--pure-white)', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <h2 style={{ color: '#F8FAFC', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <User size={24} />
               Personal Information
             </h2>
@@ -229,7 +199,7 @@ export default function ProfileBuilderPage() {
                 { key: 'experience', label: 'Work Experience', type: 'textarea' }
               ].map(({ key, label, type }) => (
                 <div key={key}>
-                  <label style={{ color: 'var(--light-glow)', marginBottom: '0.5rem', display: 'block', fontWeight: '600' }}>
+                  <label style={{ color: '#93C5FD', marginBottom: '0.5rem', display: 'block', fontWeight: '600' }}>
                     {label}
                   </label>
                   {type === 'textarea' ? (
@@ -243,7 +213,7 @@ export default function ProfileBuilderPage() {
                         borderRadius: '12px',
                         border: '1px solid rgba(59, 130, 246, 0.3)',
                         background: 'rgba(255, 255, 255, 0.08)',
-                        color: 'var(--pure-white)',
+                        color: '#F8FAFC',
                         fontSize: '1rem',
                         resize: 'vertical'
                       }}
@@ -259,7 +229,7 @@ export default function ProfileBuilderPage() {
                         borderRadius: '12px',
                         border: '1px solid rgba(59, 130, 246, 0.3)',
                         background: 'rgba(255, 255, 255, 0.08)',
-                        color: 'var(--pure-white)',
+                        color: '#F8FAFC',
                         fontSize: '1rem'
                       }}
                     />
@@ -279,7 +249,6 @@ export default function ProfileBuilderPage() {
           </div>
         )}
 
-        {/* Resume Upload Section */}
         {activeTab === 'resume' && (
           <div style={{
             background: 'rgba(255, 255, 255, 0.08)',
@@ -288,7 +257,7 @@ export default function ProfileBuilderPage() {
             border: '1px solid rgba(59, 130, 246, 0.3)',
             padding: '2rem'
           }}>
-            <h2 style={{ color: 'var(--pure-white)', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <h2 style={{ color: '#F8FAFC', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <FileText size={24} />
               Resume Upload & AI Analysis
             </h2>
@@ -308,9 +277,9 @@ export default function ProfileBuilderPage() {
             >
               {resumeFile ? (
                 <div>
-                  <FileText size={48} style={{ color: 'var(--sky-glow)', marginBottom: '1rem' }} />
-                  <h3 style={{ color: 'var(--pure-white)', marginBottom: '0.5rem' }}>{resumeFile.name}</h3>
-                  <p style={{ color: 'var(--light-glow)' }}>File uploaded successfully!</p>
+                  <FileText size={48} style={{ color: '#60A5FA', marginBottom: '1rem' }} />
+                  <h3 style={{ color: '#F8FAFC', marginBottom: '0.5rem' }}>{resumeFile.name}</h3>
+                  <p style={{ color: '#93C5FD' }}>File uploaded successfully!</p>
                   {isUploading && (
                     <div style={{ marginTop: '1rem' }}>
                       <div style={{
@@ -323,19 +292,19 @@ export default function ProfileBuilderPage() {
                         <div style={{
                           width: `${uploadProgress}%`,
                           height: '100%',
-                          background: 'linear-gradient(90deg, var(--electric-blue), var(--sky-glow))',
+                          background: 'linear-gradient(90deg, #3B82F6, #60A5FA)',
                           transition: 'width 0.3s ease'
                         }} />
                       </div>
-                      <p style={{ color: 'var(--sky-glow)', marginTop: '0.5rem' }}>{uploadProgress}% uploaded</p>
+                      <p style={{ color: '#60A5FA', marginTop: '0.5rem' }}>{uploadProgress}% uploaded</p>
                     </div>
                   )}
                 </div>
               ) : (
                 <div>
-                  <Upload size={48} style={{ color: 'var(--sky-glow)', marginBottom: '1rem' }} />
-                  <h3 style={{ color: 'var(--pure-white)', marginBottom: '0.5rem' }}>Drop your resume here</h3>
-                  <p style={{ color: 'var(--light-glow)', marginBottom: '1rem' }}>
+                  <Upload size={48} style={{ color: '#60A5FA', marginBottom: '1rem' }} />
+                  <h3 style={{ color: '#F8FAFC', marginBottom: '0.5rem' }}>Drop your resume here</h3>
+                  <p style={{ color: '#93C5FD', marginBottom: '1rem' }}>
                     Supports PDF, DOCX, and TXT files
                   </p>
                   <input
@@ -363,7 +332,7 @@ export default function ProfileBuilderPage() {
                   <div className="infinity-segment"></div>
                   <div className="infinity-segment"></div>
                 </div>
-                <p style={{ color: 'var(--sky-glow)', fontSize: '1.1rem' }}>
+                <p style={{ color: '#60A5FA', fontSize: '1.1rem' }}>
                   AI is analyzing your resume and matching with jobs...
                 </p>
               </div>
@@ -371,10 +340,8 @@ export default function ProfileBuilderPage() {
           </div>
         )}
 
-        {/* Job Matches Section */}
         {activeTab === 'matches' && (
           <div>
-            {/* Platform Filter */}
             <div style={{
               background: 'rgba(255, 255, 255, 0.08)',
               backdropFilter: 'blur(16px)',
@@ -386,8 +353,8 @@ export default function ProfileBuilderPage() {
               gap: '1rem',
               flexWrap: 'wrap'
             }}>
-              <Filter size={20} style={{ color: 'var(--sky-glow)' }} />
-              <span style={{ color: 'var(--light-glow)', fontWeight: '600' }}>Filter by Platform:</span>
+              <Filter size={20} style={{ color: '#60A5FA' }} />
+              <span style={{ color: '#93C5FD', fontWeight: '600' }}>Filter by Platform:</span>
               <select
                 value={selectedPlatform}
                 onChange={(e) => setSelectedPlatform(e.target.value)}
@@ -396,7 +363,7 @@ export default function ProfileBuilderPage() {
                   borderRadius: '8px',
                   border: '1px solid rgba(59, 130, 246, 0.3)',
                   background: 'rgba(255, 255, 255, 0.08)',
-                  color: 'var(--pure-white)'
+                  color: '#F8FAFC'
                 }}
               >
                 <option value="All">All Platforms</option>
@@ -408,7 +375,6 @@ export default function ProfileBuilderPage() {
               </select>
             </div>
 
-            {/* Job Matches */}
             <div style={{
               background: 'rgba(255, 255, 255, 0.08)',
               backdropFilter: 'blur(16px)',
@@ -416,7 +382,7 @@ export default function ProfileBuilderPage() {
               border: '1px solid rgba(59, 130, 246, 0.3)',
               padding: '2rem'
             }}>
-              <h2 style={{ color: 'var(--pure-white)', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <h2 style={{ color: '#F8FAFC', fontSize: '1.5rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Brain size={24} />
                 AI Job Matches ({filteredMatches.length} found)
               </h2>
@@ -438,18 +404,18 @@ export default function ProfileBuilderPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
                         <div style={{ flex: 1 }}>
-                          <h3 style={{ color: 'var(--pure-white)', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+                          <h3 style={{ color: '#F8FAFC', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
                             {job.title}
                           </h3>
-                          <p style={{ color: 'var(--light-glow)', marginBottom: '0.5rem' }}>
+                          <p style={{ color: '#93C5FD', marginBottom: '0.5rem' }}>
                             {job.organization} • {job.department}
                           </p>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--sky-glow)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#60A5FA' }}>
                               <MapPin size={16} />
                               {job.location}
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--light-glow)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#93C5FD' }}>
                               <Calendar size={16} />
                               Deadline: {new Date(job.deadline).toLocaleDateString()}
                             </div>
@@ -469,7 +435,7 @@ export default function ProfileBuilderPage() {
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <Star size={16} style={{ color: '#F59E0B' }} />
-                            <span style={{ color: 'var(--pure-white)', fontWeight: '600' }}>
+                            <span style={{ color: '#F8FAFC', fontWeight: '600' }}>
                               {job.matchScore}% Match
                             </span>
                           </div>
@@ -477,7 +443,7 @@ export default function ProfileBuilderPage() {
                       </div>
 
                       <div style={{ marginBottom: '1rem' }}>
-                        <h4 style={{ color: 'var(--light-glow)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
+                        <h4 style={{ color: '#93C5FD', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
                           Requirements:
                         </h4>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
@@ -486,7 +452,7 @@ export default function ProfileBuilderPage() {
                               key={index}
                               style={{
                                 background: 'rgba(59, 130, 246, 0.2)',
-                                color: 'var(--sky-glow)',
+                                color: '#60A5FA',
                                 padding: '0.25rem 0.75rem',
                                 borderRadius: '12px',
                                 fontSize: '0.8rem'
@@ -532,11 +498,11 @@ export default function ProfileBuilderPage() {
 
               {filteredMatches.length === 0 && (
                 <div style={{ textAlign: 'center', padding: '3rem' }}>
-                  <Brain size={48} style={{ color: 'var(--sky-glow)', marginBottom: '1rem' }} />
-                  <h3 style={{ color: 'var(--pure-white)', marginBottom: '0.5rem' }}>
+                  <Brain size={48} style={{ color: '#60A5FA', marginBottom: '1rem' }} />
+                  <h3 style={{ color: '#F8FAFC', marginBottom: '0.5rem' }}>
                     No matches found
                   </h3>
-                  <p style={{ color: 'var(--light-glow)' }}>
+                  <p style={{ color: '#93C5FD' }}>
                     Upload your resume to get AI-powered job matches
                   </p>
                 </div>

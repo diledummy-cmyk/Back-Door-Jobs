@@ -105,28 +105,7 @@ const getDaysUntilExpiry = (lastDate: string): number => {
   return Math.max(0, days);
 };
 
-const CosmicCursor = () => {
-  useEffect(() => {
-    const cursor = document.createElement('div');
-    cursor.className = 'cosmic-cursor';
-    document.body.appendChild(cursor);
 
-    const moveCursor = (e: MouseEvent) => {
-      cursor.style.left = e.clientX - 10 + 'px';
-      cursor.style.top = e.clientY - 10 + 'px';
-    };
-
-    document.addEventListener('mousemove', moveCursor);
-    return () => {
-      document.removeEventListener('mousemove', moveCursor);
-      if (document.body.contains(cursor)) {
-        document.body.removeChild(cursor);
-      }
-    };
-  }, []);
-
-  return null;
-};
 
 const NebulaParticles = () => {
   const particles = Array.from({ length: 100 }, (_, i) => (
@@ -219,7 +198,6 @@ export default function JobDiscoveryPage() {
 
   return (
     <>
-      <CosmicCursor />
       <HeroSection />
       
       <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '2rem', position: 'relative', zIndex: 2 }}>
